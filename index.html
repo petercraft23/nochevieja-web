@@ -146,6 +146,24 @@ tfoot td{font-weight:800;border-bottom:0}
 body.can-comidas .mideas button{cursor:pointer}
 body.can-comidas .mideas button:hover{border-color:var(--red)}
 .mitems{list-style:none;margin:0 0 12px;padding:0}
+.nvhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:4px 0 8px}
+.nvhead b{font-size:18px}
+.nvcount{font-weight:800;color:var(--red)}
+.mitems.nv{display:grid;gap:8px}
+.mitems.nv li{display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;border-radius:12px;
+  background:color-mix(in srgb, var(--fc) 18%, var(--card));border-inline-start:6px solid var(--fc);box-shadow:0 2px 6px rgb(0 0 0/.06)}
+.mitems.nv li>div{flex:1;min-width:0}
+.mitems.nv .dish{display:block;font-size:18px;font-weight:800;color:var(--ink);border:0;padding:0;margin:0}
+.mitems.nv .mfam{display:block;font-size:14px;font-weight:700;color:var(--ink);margin-top:2px}
+.mitems.nv .by{font-weight:400;color:var(--muted)}
+.mitems.nv .sinf{color:var(--muted);font-weight:400}
+.mitems.nv li.none{background:var(--bg);border:1px dashed var(--line);color:var(--muted);display:block}
+.faltan{font-size:14px;color:var(--muted);margin:0 0 12px}
+.mideas-d{margin:4px 0 12px}
+.mideas-d summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--muted);padding:6px 0;list-style:none}
+.mideas-d summary::-webkit-details-marker{display:none}
+.mideas-d .mideas{margin-top:6px}
+.mideas-d .mideas button{opacity:.85}
 .mitems li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) auto;gap:6px 14px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
 .mitems .dish{font-weight:600}
 .mitems .mfam{color:var(--pine2);font-weight:800}
@@ -1550,8 +1568,14 @@ const famOpts = sel => `<option value="">¿Quién se encarga?</option>` + FAM.ma
 function renderMeals(){
   $("meals").innerHTML = MEALS.map((m,i)=> i!==1 ? "" : `<section class="meal${i===1?" star":""}">
     <div class="mhead"><span class="when">${m.w}</span><h3>${m.t}</h3>${i===1?'<span class="tag">Cada familia lleva algo</span>':""}</div>
-    ${m.ideas?`<div class="mideas"><span>💡 ${m.note||"Ideas:"}</span>${m.ideas.map(x=>`<button type="button" data-idea="${i}">${esc(x)}</button>`).join("")}</div>`:""}
-    <ul class="mitems">${(ms[i]||[]).map((it,k)=>`<li><span class="dish">${esc(it.c)}</span><span class="mfam">${it.f?esc(it.f):'<span style="color:var(--muted)">Sin asignar</span>'}</span><button type="button" class="x" data-m="${i}" data-k="${k}">Quitar</button></li>`).join("") || `<li class="none">Todavía no hay nada apuntado.</li>`}</ul>
+    ${(()=>{ const items = ms[i]||[];
+      return `<div class="nvhead"><b>🍽️ Lo que llevamos</b><span class="nvcount">${items.length} ${items.length===1?"plato":"platos"}</span></div>
+      <ul class="mitems nv">${items.map((it,k)=>{ const fi = FAM.findIndex(f=>f.n===it.f);
+        return `<li style="--fc:${fi>=0?`var(${FCOL[fi]})`:"var(--muted)"}"><div><span class="dish">${esc(it.c)}</span>
+          <span class="mfam">${it.f?`🏠 ${esc(it.f)}`:'<span class="sinf">Sin familia asignada</span>'}${it.by?` <span class="by">· apuntado por ${esc(it.by)}</span>`:""}</span></div>
+          <button type="button" class="x" data-m="${i}" data-k="${k}">Quitar</button></li>`; }).join("") || `<li class="none">Todavía no hay nada apuntado. ¡Sé el primero!</li>`}</ul>
+`; })()}
+    ${m.ideas?`<details class="mideas-d"><summary>💡 Ver ideas (${m.ideas.length})</summary><div class="mideas">${m.ideas.map(x=>`<button type="button" data-idea="${i}">${esc(x)}</button>`).join("")}</div></details>`:""}
     <form class="madd" data-m="${i}">
       <label class="sr" for="mc${i}" style="position:absolute;left:-9999px">Comida</label>
       <input id="mc${i}" placeholder="${i===1?"Ej.: langostinos, tarta, uvas…":"¿Qué se va a hacer?"}" required>
@@ -1565,7 +1589,7 @@ $("meals").addEventListener("click", e=>{ const b = e.target.closest("[data-idea
   const inp = $("mc"+b.dataset.idea); inp.value = b.textContent; inp.focus(); });
 $("meals").addEventListener("submit", e=>{
   e.preventDefault(); const i=+e.target.dataset.m, c=$("mc"+i).value.trim(); if(!c) return;
-  (ms[i]=ms[i]||[]).push({c, f:$("mf"+i).value}); renderMeals(); $("mc"+i).focus();
+  (ms[i]=ms[i]||[]).push({c, f:$("mf"+i).value, by: ME ? ME.n : ""}); renderMeals(); $("mc"+i).focus();
 });
 $("meals").addEventListener("click", e=>{ const t=e.target; if(t.dataset.k!==undefined){ms[t.dataset.m].splice(+t.dataset.k,1); renderMeals();} });
 renderMeals();

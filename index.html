@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- versión web: 22/11/2026 · prueba de publicación desde GitHub -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casa Rural Nochevieja 2026</title>
+<script>
+/* ===== CONFIGURACIÓN DE FIREBASE =====
+   Pega aquí el objeto firebaseConfig de tu proyecto (Configuración del proyecto → Tus apps → Web).
+   Si se deja en null, la web funciona igual pero cada uno guarda los datos solo en su navegador. */
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBDJeBBM1s7JF8S1I0z5vb97btawUQDuHw",
+  authDomain: "nochevieja26.firebaseapp.com",
+  projectId: "nochevieja26",
+  storageBucket: "nochevieja26.firebasestorage.app",
+  messagingSenderId: "672032055812",
+  appId: "1:672032055812:web:aee63c77fa167fdd474b51"
+};
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+// Los nombres de la familia no están en el código: se leen de Firebase (shared/familia).
+window.FAMREADY = (async()=>{
+  let d = null;
+  try{
+    if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
+    const s = await Promise.race([firebase.firestore().doc("shared/familia").get(), new Promise((_,r)=>setTimeout(()=>r("t"),8000))]);
+    if (s.exists){ const x = s.data(); d = x && typeof x.j==="string" ? JSON.parse(x.j) : x; }
+  }catch(e){}
+  try{ if (d) localStorage.setItem("nv26-fam", JSON.stringify(d)); else d = JSON.parse(localStorage.getItem("nv26-fam")); }catch(e){}
+  window.FAMDATA = d || {};
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: cálido, festivo y familiar; una invitación que también sirve de cuaderno de organización.
+IDEA: una postal navideña de la casa rural en la noche de fin de año, que se abre como un tablón.
+PICTURE: escena SVG nocturna — colinas nevadas, pinos, la casa con ventanas encendidas y fuegos artificiales.
+COLOUR and TYPE: verde pino profundo, rojo navidad y nieve; Berkshire Swash para títulos, Nunito para texto.
+LAYOUT: candado → portada con escena y tres tarjetas → cada apartado como página propia con #hash.
+*/
+:root{color-scheme:light dark;--pine:#0e3b2c;--pine2:#15513d;--red:#c8202f;--gold:#e9c46a;--snow:#f7f5ef;
+--bg:light-dark(#f7f5ef,#0a1f18);--ink:light-dark(#14231d,#eef2ee);--card:light-dark(#fff,#123326);--line:light-dark(#dfe3dc,#24493a);--muted:light-dark(#4f5f57,#a9bbb1)}
+:root{--f1:#e07a5f;--f2:#3d85c6;--f3:#e0b23a;--f4:#8e6bbf;--f5:#4caf7d;--f6:#d36aa0;--f7:#7a8b99;--f8:#a0784f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Berkshire Swash",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h3{font-size:18px;margin:0 0 8px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* candado */
+#lock{min-height:100vh;display:grid;place-items:center;background:var(--pine);color:var(--snow);padding:24px;position:relative;overflow:hidden}
+#lock form{position:relative;z-index:1;width:min(380px,100%);text-align:center}
+#lock h1{font-size:clamp(34px,7vw,48px);margin-bottom:10px}
+#lock p{margin:0 0 22px;color:#cfe0d6}
+#lock select{width:100%;font-size:16px;padding:12px 14px;border-radius:10px;border:2px solid #3d7a62;background:#0a2c20;color:#fff;min-height:48px}
+#lock input{width:100%;font-size:16px;padding:12px 14px;border-radius:10px;border:2px solid #3d7a62;background:#0a2c20;color:#fff;min-height:48px}
+#lock button{margin-top:12px;width:100%;min-height:48px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:800}
+#err{color:#ffb3b3;min-height:1.5em;margin-top:10px;font-size:14px}
+.snow{position:absolute;inset:0;pointer-events:none}
+
+/* portada */
+header.top{background:var(--pine);color:var(--snow);position:sticky;top:0;z-index:5}
+header.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+header.top .menu{display:contents}
+#menuBtn,.curv{display:none}
+@media(max-width:900px){
+  header.top .wrap{flex-wrap:nowrap;padding:6px 14px;gap:10px}
+  header.top a.home{font-size:18px;margin:0}
+  .curv{display:block;margin-inline-end:auto;font-size:14px;font-weight:700;color:#cfe0d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #menuBtn{display:inline-flex;flex-direction:column;justify-content:center;gap:4px;width:44px;height:40px;border:1px solid #4d8a71;border-radius:10px;background:transparent;padding:0 11px;flex:none}
+  #menuBtn span{display:block;height:2px;background:var(--snow);border-radius:2px;transition:transform .2s,opacity .2s}
+  header.top.open #menuBtn span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+  header.top.open #menuBtn span:nth-child(2){opacity:0}
+  header.top.open #menuBtn span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+  header.top .menu{display:none;position:absolute;left:0;right:0;top:100%;background:var(--pine);padding:8px 14px 14px;box-shadow:0 10px 20px rgb(0 0 0/.25);flex-direction:column;gap:8px}
+  header.top.open .menu{display:flex}
+  header.top .menu nav{flex-direction:column;gap:4px}
+  header.top .menu nav a{min-height:44px;font-size:17px}
+  header.top .menu .me,header.top .menu .sync,header.top .menu #out{align-self:flex-start}
+}
+header.top a.home{font-family:"Berkshire Swash",serif;color:var(--snow);text-decoration:none;font-size:20px;margin-inline-end:auto}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:var(--snow);text-decoration:none;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center;font-weight:600}
+nav a[aria-current=page]{background:var(--red)}
+.me{font-size:13px;font-weight:700;color:#cfe0d6;white-space:nowrap}
+#out{background:transparent;border:1px solid #4d8a71;color:var(--snow);border-radius:999px;padding:6px 12px;min-height:40px}
+
+.hero{background:linear-gradient(180deg,#050a24 0%,#0b1640 45%,#16275e 75%,#1d3170 100%);color:var(--snow);position:relative;overflow:hidden}
+.hero .wrap{display:grid;gap:8px;padding:clamp(24px,4vw,48px) max(5vw,16px) 0}
+.hero h1{font-size:clamp(38px,6.5vw,64px);text-align:center}
+.hero .sub{text-align:center;color:#cfe0d6;margin:0}
+.scene{display:block;width:100%;height:auto;max-height:640px;margin-top:8px}
+
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:-56px;position:relative}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;text-decoration:none;color:var(--ink);box-shadow:0 10px 30px rgb(0 0 0/.12);transition:transform .2s}
+.card:hover{transform:translateY(-3px)}
+.card svg{width:44px;height:44px;margin-bottom:10px}
+.card h2{font-size:30px;margin-bottom:6px}
+.card p{margin:0;color:var(--muted)}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:26px;color:var(--muted)}
+.facts b{color:var(--ink)}
+
+/* apartados */
+.page h2.t{font-size:clamp(32px,5vw,48px);color:var(--pine2);margin-bottom:6px}
+:root:not([data-theme=light]) .page h2.t{color:light-dark(var(--pine2),var(--gold))}
+.page .lead{color:var(--muted);margin:0 0 24px;max-width:70ch}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.box ul{margin:0;padding-inline-start:20px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:800;border-bottom:0}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:light-dark(#fbe9eb,#3a1d22);color:light-dark(#9b1824,#ffb9bf);white-space:nowrap}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.meals{display:grid;gap:16px}
+.meal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.meal.star{border:2px solid var(--red)}
+.mhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:10px}
+.mhead .when{font-weight:800;color:var(--red);white-space:nowrap}
+.mhead h3{margin:0}
+.recu{margin-top:22px;border:2px dashed var(--gold)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px}
+.rgrid ul{list-style:none;margin:6px 0 0;padding:0}
+.rgrid li{padding:3px 0 3px 24px;position:relative}
+.rgrid li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:14px;border:2px solid var(--muted);border-radius:4px}
+.rgrid li.done{color:var(--muted);text-decoration:line-through}
+.rgrid li.done::before{content:"✓";border-color:#2fb36d;color:#2fb36d;font-size:12px;line-height:12px;text-align:center;font-weight:800}
+.mideas{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px}
+.mideas>span{font-size:14px;font-weight:700;color:var(--muted);margin-inline-end:4px}
+.mideas button{font-size:13px;border:1px dashed var(--line);background:light-dark(#fffaf0,#1c2f27);color:var(--ink);border-radius:999px;padding:5px 11px;min-height:32px;cursor:default}
+body.can-comidas .mideas button{cursor:pointer}
+body.can-comidas .mideas button:hover{border-color:var(--red)}
+.mitems{list-style:none;margin:0 0 12px;padding:0}
+.mitems li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) auto;gap:6px 14px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.mitems .dish{font-weight:600}
+.mitems .mfam{color:var(--pine2);font-weight:800}
+:root:not([data-theme=light]) .mitems .mfam{color:light-dark(var(--pine2),var(--gold))}
+.mitems li.none{display:block;color:var(--muted);border:0}
+.madd{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) auto;gap:10px}
+.madd input,.madd select{width:100%;font-size:16px;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.howto a{color:inherit;font-weight:800}
+@media(max-width:640px){.madd{grid-template-columns:minmax(0,1fr)}.mitems li{grid-template-columns:minmax(0,1fr) auto}.mitems .mfam{grid-column:1}.mitems .x{grid-row:1/3;grid-column:2}}
+.tl .when{font-weight:800;color:var(--red);white-space:nowrap}
+.big{font-size:clamp(30px,5vw,44px);font-weight:800;color:var(--red);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:10px;border-radius:5px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pine2)}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+.subtabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 20px}
+.st{min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid var(--pine2);background:transparent;color:var(--ink);font-weight:800}
+.st[aria-selected=true]{background:var(--pine2);color:#fff;border-color:var(--pine2)}
+.summary{background:var(--pine);color:var(--snow);border-radius:16px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin-bottom:16px}
+.summary .k{font-size:13px;opacity:.85}
+.summary .v{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.summary input{width:100%;max-width:160px;font-size:26px;font-weight:800;background:transparent;color:inherit;border:0;border-bottom:2px solid var(--gold);padding:0}
+.weights{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:16px}
+.w label{display:block;font-weight:800}
+.w small{color:var(--muted);display:block;font-size:13px}
+.w .row{display:flex;align-items:center;gap:10px;margin-top:4px}
+.w input[type=range]{flex:1;accent-color:var(--red);min-height:32px}
+.w output{min-width:48px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.resumen{position:relative;background:var(--pine);color:var(--snow);border-radius:18px;padding:clamp(20px,3vw,32px);overflow:hidden;box-shadow:0 14px 34px rgb(0 0 0/.18)}
+.resumen::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 92% 0%,rgb(233 196 106/.28),transparent 45%),radial-gradient(circle at 0% 100%,rgb(200 32 47/.25),transparent 50%);pointer-events:none}
+.resumen>*{position:relative}
+.rhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px}
+.rtitle{font-family:"Berkshire Swash",serif;font-weight:400;font-size:clamp(28px,4.5vw,40px);margin:0;line-height:1.05}
+.rtotal{font-size:clamp(28px,4.5vw,40px);font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rmeta{color:#cfe0d6;margin:6px 0 18px;display:flex;flex-wrap:wrap;gap:4px 18px}
+.rmeta b{color:#fff}
+.rlist{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.rlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border-bottom:1px dashed rgb(255 255 255/.22)}
+.rlist .rn{font-weight:800;font-size:17px}
+.rlist .rd{grid-column:1;color:#cfe0d6;font-size:14px}
+.rlist .ra{grid-row:1/3;grid-column:2;align-self:center;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rfoot{color:#cfe0d6;font-size:14px;margin:0 0 14px}
+.resumen .btn.primary{border-color:var(--red)}
+.howto{background:light-dark(#fff6dc,#2c2614);border-inline-start:4px solid var(--gold);border-radius:10px;padding:12px 16px;margin:0 0 18px;max-width:80ch}
+.ttab{width:100%;min-width:460px;margin-bottom:14px}
+.ttab th{color:#cfe0d6;border-bottom:1px solid rgb(255 255 255/.3)}
+.ttab td{border-bottom:1px dashed rgb(255 255 255/.22);font-variant-numeric:tabular-nums}
+.ttab td:last-child{font-weight:800;font-size:18px;color:var(--gold)}
+.ttab tfoot td{font-size:17px;border-bottom:0;padding-top:14px}
+.sel{font-size:16px;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.xfer{list-style:none;margin:8px 0 16px;padding:0;display:grid;gap:10px}
+.xfer li{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center;gap:10px 14px;background:rgb(255 255 255/.08);border-radius:12px;padding:14px 16px}
+.xfer .who{font-weight:800}
+.xfer .arr{color:var(--gold);font-size:22px}
+.xfer .amt{font-size:22px;font-weight:800;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.xfer li.done{background:rgb(127 217 168/.16)}
+.xfer li.done .amt{text-decoration:line-through;opacity:.7}
+.paid{grid-column:1/-1;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;min-height:40px;color:#cfe0d6}
+.paid input{width:22px;height:22px;accent-color:#2fb36d;margin:0}
+.xfer li.done .paid{color:#7fd9a8}
+.xprog{margin:4px 0 6px;color:#cfe0d6}
+.xprog b{color:#fff}
+.xfer .empty{display:block;background:none;padding:0;color:#cfe0d6}
+.btab td{font-variant-numeric:tabular-nums}
+.pos{color:var(--red);font-weight:800}.neg{color:light-dark(#1f7a4d,#7fd9a8);font-weight:800}
+@media(max-width:560px){.xfer li{grid-template-columns:minmax(0,1fr) auto}.xfer .arr{display:none}.xfer .to{grid-column:1}.xfer .amt{grid-row:1/3;grid-column:2}}
+.edit-h{font-size:22px;margin:36px 0 4px}
+.editt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.editt label{font-weight:800}
+.editt input{font-size:18px;font-weight:800;width:150px;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:right}
+@media(max-width:700px){.rlist{grid-template-columns:minmax(0,1fr)}}
+.fams{display:grid;gap:12px}
+.fam{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+.fam .name{font-size:18px;font-weight:800;border:0;background:transparent;color:var(--ink);width:100%;padding:2px 0;border-bottom:1px dashed var(--line)}
+.counts{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:10px}
+.cnt{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+.cnt b{color:var(--ink);font-size:16px;min-width:20px;text-align:center;font-variant-numeric:tabular-nums}
+.cnt button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:light-dark(#eef3ef,#1b4434);color:var(--ink);font-size:18px}
+.togs{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.toggle{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:6px 12px;min-height:38px;border-radius:999px;border:1px solid var(--line);cursor:pointer;user-select:none}
+.toggle input{accent-color:var(--red);margin:0;width:18px;height:18px}
+.toggle.on{background:light-dark(#fbe9eb,#3a1d22);border-color:var(--red)}
+.del{background:none;border:0;color:var(--muted);font-size:13px;padding:6px;text-decoration:underline;min-height:38px}
+.pay{text-align:right}
+.pay .amt{font-size:26px;font-weight:800;color:var(--red);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pay .meta{font-size:13px;color:var(--muted);white-space:nowrap}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{min-height:44px;padding:10px 16px;border-radius:10px;border:2px solid var(--pine2);background:transparent;color:var(--ink);font-weight:800}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.share{white-space:pre-wrap;background:light-dark(#eef3ef,#0d2a20);border-radius:10px;padding:14px;margin:0;font:14px/1.6 ui-monospace,Menlo,monospace;overflow-x:auto}
+.gform{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.3fr) auto;gap:12px;align-items:end}
+.gform label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.gform input,.gform select{width:100%;font-size:16px;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.x{background:none;border:0;color:var(--muted);text-decoration:underline;min-height:36px}
+@media(max-width:700px){.gform{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.fam{grid-template-columns:minmax(0,1fr)}.pay{text-align:left;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}}
+.plano{--wall:light-dark(#2b3a32,#c4d3ca);--room:light-dark(#fbfcfa,#1a2d25);--hall:light-dark(#e6ebe6,#253a31);--wet:light-dark(#dfeaf1,#22323b);--cook:light-dark(#f3ead6,#3a3324);--out:light-dark(#e3ecdf,#1f2b22);--pool:light-dark(#9fcbe0,#2a4a58);--roof:light-dark(#e9cfc0,#4a3329);--green:light-dark(#cfe0c4,#24361f);
+  --f1:#e07a5f;--f2:#3d85c6;--f3:#e0b23a;--f4:#8e6bbf;--f5:#4caf7d;--f6:#d36aa0;--f7:#7a8b99;--f8:#a0784f;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+
+.pl-sheet{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}
+.pl-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.pl-tab{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--pine2);background:transparent;color:var(--ink);font-weight:800}
+.pl-tab[aria-selected=true]{background:var(--pine2);color:#fff}
+.plano .plan{overflow-x:auto}
+.plano .plan svg{display:block;width:100%;min-width:900px;height:auto}
+.plano .bedframe{fill:light-dark(#fff,#203a30);stroke:var(--muted);stroke-width:1.2}
+.plano .headb{fill:var(--muted);opacity:.35}
+.plano .chip rect{fill:light-dark(#f4f6f4,#24402f);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3}
+.plano .chip text{font-size:14px;font-weight:800;fill:var(--muted)}
+.plano .chip.on rect{stroke-dasharray:none;stroke:var(--wall)}
+.plano .chip.on text{fill:#1d2621}
+body.can-camas .plano .chip{cursor:pointer}
+body.can-camas .plano .chip:hover rect{stroke:var(--red);stroke-width:2}
+.plano aside.pl-sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:18px;align-items:start}
+.plano aside.pl-sheet>#plReset{grid-column:1/-1;justify-self:start}
+@media(max-width:860px){.plano aside.pl-sheet{grid-template-columns:minmax(0,1fr)}}
+.rooms{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:18px;align-items:start}
+.rooms .flr{grid-column:1/-1}
+.slot{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px;align-items:center}
+.slot span{font-size:13px;color:var(--muted);line-height:1.2}
+.plano .plan svg.ext{max-width:560px;min-width:0;margin:0 auto}
+.plano svg text{fill:var(--ink);font-family:Nunito,system-ui,sans-serif}
+.plano .rm{stroke:var(--wall);stroke-width:3;fill:var(--room)}
+.plano .rm.hall{fill:var(--hall);stroke-width:0}
+.plano .rm.wet{fill:var(--wet)}.plano .rm.cook{fill:var(--cook)}.plano .rm.out{fill:var(--out);stroke-width:1.5;stroke-dasharray:6 4}
+.plano .rm.pool{fill:var(--pool);stroke-width:2}.plano .rm.roof{fill:var(--roof);stroke-width:2}.plano .rm.green{fill:var(--green);stroke-width:1.5}
+.plano .bed{cursor:pointer}.plano .bed:hover .rm{stroke:var(--red)}
+.plano .lbl{font-size:19px;font-weight:800}
+.plano .sub{font-size:14px;font-weight:600;fill:var(--muted)!important}
+.plano .fam{font-size:15px;font-weight:800}.plano .famsm{font-size:12px;font-weight:800}
+.plano .furn{fill:none;stroke:var(--muted);stroke-width:1.2}
+.plano .door{stroke:var(--room);stroke-width:5}
+.plano .compass path{stroke:var(--ink);stroke-width:2;fill:none}.plano .compass text{font-size:16px;font-weight:800}
+.plano .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted)}
+.plano .legend span{display:inline-flex;align-items:center;gap:6px}
+.plano .legend i{width:14px;height:14px;border:1px solid var(--wall);display:inline-block}
+.pl-note{font-size:13px;color:var(--muted);margin:0}
+.famlist{display:grid;gap:6px}
+.famrow{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 0}
+.famrow i{width:16px;height:16px;border-radius:50%}
+.famrow .ok{font-size:14px;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.famrow .ok.full{color:light-dark(#1f7a4d,#7fd9a8);font-weight:800}
+.rooms{display:grid;gap:2px}
+.slots{display:grid;gap:4px}
+.slots.ro{font-weight:700;color:var(--ink)}.slots.ro span{color:var(--muted);font-weight:400}
+.famrow small.sin{display:block;color:var(--red);font-size:13px}
+.roomrow.flash{background:light-dark(#fff6dc,#2c2614);transition:background .3s}
+.roomrow{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:10px 0;border-bottom:1px solid var(--line);align-content:start}
+.roomrow small{display:block;color:var(--muted);font-size:13px}
+.roomrow select{font-size:16px;min-height:40px;padding:4px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;width:100%}
+.flr{font-weight:800;color:var(--red);font-size:14px;margin-top:10px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.dgrid ul,.key ul{margin:0;padding-inline-start:18px}.dgrid li,.key li{margin:3px 0}
+.key.llevar{border:2px solid var(--gold);background:light-dark(#fff8e4,#2c2614)}
+.key.ojo{border:2px solid var(--red);background:light-dark(#fdeef0,#331a1e)}
+.cal-wrap{background:var(--pine);border-radius:18px;padding:clamp(12px,2vw,20px);color:var(--snow);box-shadow:0 14px 34px rgb(0 0 0/.18);margin-bottom:18px}
+.cal-days{display:grid;grid-template-columns:56px repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.cal-days::before{content:""}
+.cday{border:0;border-radius:12px;padding:10px 12px;background:rgb(255 255 255/.08);color:var(--snow);text-align:left;min-height:56px}
+.cday b{display:block;font-family:"Berkshire Swash",serif;font-weight:400;font-size:22px;line-height:1.1}
+.cday span{font-size:13px;color:#cfe0d6}
+.cday[aria-selected=true]{background:var(--red)}
+.cal{display:grid;grid-template-columns:56px minmax(0,1fr);background:var(--card);color:var(--ink);border-radius:12px;overflow:hidden}
+.cal-hours{position:relative;border-inline-end:1px solid var(--line)}
+.cal-hours span{position:absolute;right:8px;font-size:12px;color:var(--muted);transform:translateY(-50%);font-variant-numeric:tabular-nums}
+.cal-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ccol{position:relative;border-inline-start:1px solid var(--line);cursor:copy}
+.ccol:first-child{border:0}
+.hl{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
+.hl.half{border-top-style:dotted;opacity:.6}
+.hl.mid{border-top:2px solid var(--red)}
+.midlbl{position:absolute;right:6px;font-size:12px;font-weight:800;color:var(--red);transform:translateY(-120%)}
+.off{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,light-dark(#e6e8e6,#1d2a25) 0 10px,light-dark(#dcdfdc,#18241f) 10px 20px);opacity:.95;cursor:default;display:flex;align-items:flex-end;justify-content:center;padding:10px}
+.off span{font-size:13px;font-weight:800;color:var(--muted);background:var(--card);padding:4px 10px;border-radius:999px}
+.ev{position:absolute;border-radius:9px;padding:5px 7px;overflow:hidden;font-size:13px;line-height:1.25;color:#fff;border:2px solid rgb(255 255 255/.9);cursor:pointer;text-align:left;box-shadow:0 2px 6px rgb(0 0 0/.15)}
+.ev b{display:block;font-size:14px}
+.ev small{opacity:.9;white-space:nowrap}
+.ev:focus-visible{outline:3px solid var(--gold)}
+.ev.sel{outline:3px solid var(--gold)}
+.cal-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:14px}
+.cal-legend span{display:inline-flex;align-items:center;gap:6px}
+.cal-legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:end}
+.pgrid label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.pgrid input,.pgrid select{width:100%;font-size:16px;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+@media(max-width:900px){.pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.pgrid .wide{grid-column:1/-1}}
+@media(max-width:760px){
+  .cal-days{grid-template-columns:repeat(3,minmax(0,1fr))}.cal-days::before{display:none}
+  .cday b{font-size:18px}
+  .cal-cols{grid-template-columns:minmax(0,1fr)}
+  .ccol{display:none;border:0}.ccol.on{display:block}
+}
+@media(max-width:480px){.pgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pgrid>div:first-child{grid-column:1/-1}}
+.sync{font-size:13px;font-weight:700;padding:6px 10px;border-radius:999px;background:rgb(255 255 255/.12);white-space:nowrap}
+.sync.ok{background:#1f7a4d}.sync.ro{background:#8a6a12}.sync.loc{background:rgb(255 255 255/.12)}
+.ro-mode #dSave,.ro-mode .dcard .x,.ro-mode #v-money form,.ro-mode #v-comidas form,.ro-mode #v-planificacion form,.ro-mode .actions:not(.deco .actions),.ro-mode #plReset{display:none!important}
+.ro-mode #v-money input,.ro-mode #v-money select,.ro-mode #v-money button.del,.ro-mode #v-money .cnt button,.ro-mode .x,.ro-mode #plRooms select,.ro-mode .paid input{pointer-events:none;opacity:.6}
+.ro-mode .plano .bed,.ro-mode .ev,.ro-mode .ccol{pointer-events:none}
+.deco{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:18px;align-items:start}
+@media(max-width:860px){.deco{grid-template-columns:minmax(0,1fr)}}
+.dform label{display:block;font-weight:800;margin-bottom:6px}
+.dform textarea,.dform input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.dfields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.dfields label{font-weight:600;font-size:14px;color:var(--muted)}
+@media(max-width:560px){.dfields{grid-template-columns:minmax(0,1fr)}}
+.dideas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.dideas button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
+.paper{aspect-ratio:210/297;background:#fff;border-radius:6px;box-shadow:0 12px 30px rgb(0 0 0/.22);overflow:hidden}
+.paper svg{display:block;width:100%;height:100%}
+.dgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:6px}
+.dcard .paper{box-shadow:none;border:1px solid var(--line);cursor:pointer}
+.dcard small{color:var(--muted);font-size:13px;line-height:1.3}
+.dcard .x{justify-self:start;padding:0}
+#printArea{display:none}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  body.printing>*{display:none!important}
+  body.printing #printArea{display:block!important;width:210mm;height:297mm}
+  body.printing #printArea svg{width:210mm;height:297mm;display:block}
+}
+/* permisos: se ocultan los controles de edición que tu nivel no permite */
+body:not(.can-money) #p-casa .edit-h,body:not(.can-money) #p-casa .edit-h+.lead,body:not(.can-money) .editt,body:not(.can-money) #cFams,body:not(.can-money) #p-casa .actions,
+body:not(.can-money) #gForm,body:not(.can-money) #gRows .x{display:none!important}
+body:not(.can-pagado) .paid input,body:not(.can-pagado) .xfer li:not(.done) .paid{display:none!important}
+body:not(.can-comidas) #meals form,body:not(.can-comidas) #meals .x{display:none!important}
+body:not(.can-camas) #plReset{display:none!important}
+body:not(.can-camas) .plano .bed{cursor:default}
+.permnote{font-size:14px;color:var(--muted);background:light-dark(#eef3ef,#123326);border-radius:10px;padding:10px 14px;margin:0 0 14px}
+body.can-money .pn-money,body.can-comidas .pn-comidas,body.can-camas .pn-camas{display:none}
+.logfil{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.logfil button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;font-weight:600}
+.logfil button[aria-pressed=true]{background:var(--pine2);color:#fff;border-color:var(--pine2)}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:7.5em 11em minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.log .lt{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.log .lw small{color:var(--muted)}
+.log .lu .btn{min-height:38px;padding:6px 12px}
+.log li.none{display:block;color:var(--muted);border:0}
+@media(max-width:700px){.log li{grid-template-columns:minmax(0,1fr) auto}.log .lw{grid-column:1}.log .ls{grid-column:1/-1}.log .lu{grid-row:1;grid-column:2}}
+.tstate{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;border-radius:14px;padding:14px 18px;margin-bottom:12px;font-weight:700}
+.tstate.draft{background:light-dark(#fff6dc,#2c2614);border:2px dashed var(--gold)}
+.tstate.fixed{background:light-dark(#e3f4ea,#12392a);border:2px solid #2fb36d}
+.tstate.none{background:var(--card);border:1px solid var(--line)}
+.tstate small{font-weight:400;color:var(--muted)}
+.tact .btn.warn{border-color:var(--red);color:var(--red)}
+.mine{margin-bottom:14px}
+.mine .box{border:2px solid var(--red)}
+.mine ul{margin:6px 0 0;padding-inline-start:18px}
+.tgroups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.tg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tg h4{margin:0 0 8px;font-family:"Berkshire Swash",serif;font-weight:400;font-size:24px;color:var(--pine2)}
+:root:not([data-theme=light]) .tg h4{color:light-dark(var(--pine2),var(--gold))}
+.kids{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.kid{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 11px 5px 8px;font-weight:700;background:var(--bg);color:var(--ink);font-size:15px;min-height:36px}
+.kid i{width:12px;height:12px;border-radius:50%}
+.kid small{font-weight:400;color:var(--muted);font-size:12px}
+button.kid{cursor:pointer}
+button.kid.sel{outline:3px solid var(--gold);background:light-dark(#fff6dc,#2c2614)}
+.kid.tme{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
+.tg ol{margin:0;padding-inline-start:20px}
+.tg li{margin:4px 0}
+.tg li b{color:var(--red)}
+.tdays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.tdays{grid-template-columns:minmax(0,1fr)}}
+.tday{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.tday h4{margin:0 0 6px;font-size:18px}
+.tday ul{list-style:none;margin:0;padding:0}
+.tday li{padding:8px 0;border-bottom:1px dashed var(--line)}
+.tday li:last-child{border:0}
+.tday li b{display:block}
+.tday li span{color:var(--muted);font-size:14px}
+.tday li.tme{background:light-dark(#fdeef0,#331a1e);border-radius:8px;padding-inline:8px}
+.menus{display:grid;gap:14px;margin-bottom:20px}
+.dish{border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
+.dish-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.dish-h b{font-size:16px}
+.dname{font-weight:800;font-size:16px;min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 8px;flex:1;min-width:160px}
+.addrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.addrow select{font-size:16px;min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.mini{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:4px 10px;min-height:34px;font-size:14px;cursor:pointer}
+.chefs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.chef{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px;align-content:start}
+.chef.nv{border:2px solid var(--red)}
+.chef-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.chef-h .when{font-weight:800;color:var(--red);white-space:nowrap}
+.chef-h h3{margin:0;font-size:18px}
+.decision{background:light-dark(#e3f4ea,#12392a);border-radius:10px;padding:10px 12px;font-weight:700}
+.decision.pend{background:light-dark(#fff6dc,#2c2614)}
+.decision small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.chef select,.chef input,.chef textarea{width:100%;font:inherit;font-size:16px;min-height:42px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.chef label{font-size:14px;font-weight:600;color:var(--muted)}
+.chef .links{font-size:14px}
+.chef .links a{color:inherit;font-weight:800}
+.mblock{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.mblock.excl{opacity:.6}
+.mblock-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:6px}
+.mblock-h h3{margin:0;font-size:18px}
+.mblock-h .when{font-weight:800;color:var(--red);white-space:nowrap}
+.mblock-h .ppl{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.mblock-h .ppl input{width:66px;font-size:16px;min-height:38px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:right}
+.mblock-h .ppl b{color:var(--ink);font-size:16px}
+.mblock-h label.sw{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;cursor:pointer}
+.mblock-h label.sw input{width:20px;height:20px;accent-color:var(--pine2)}
+.mblock .dec{font-size:14px;color:var(--muted);margin:0 0 6px}
+.mblock .dec b{color:var(--ink)}
+.ingd summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--pine2);padding:6px 0;list-style:none}
+:root:not([data-theme=light]) .ingd summary{color:light-dark(var(--pine2),var(--gold))}
+.ingd summary::-webkit-details-marker{display:none}
+.ingd summary::before{content:"▸ ";display:inline-block;transition:transform .15s}
+.ingd[open] summary::before{transform:rotate(90deg)}
+.ing{display:grid;grid-template-columns:minmax(0,1fr) 76px 70px 150px 74px 34px;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.ing input,.ing select{width:100%;font-size:15px;min-height:36px;padding:3px 6px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ing input.q{text-align:right}
+.ing .tot{font-weight:800;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ing.head{font-size:12px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line)}
+.ing.ro{grid-template-columns:minmax(0,1fr) auto auto}
+.ing.ro .pp{color:var(--muted);font-size:13px;white-space:nowrap}
+@media(max-width:640px){
+  .ing{grid-template-columns:70px 64px minmax(0,1fr) 34px;grid-template-areas:"n n n x" "q u s s" "t t t t";row-gap:4px;padding:8px 0}
+  .ing>.n{grid-area:n}.ing>.q{grid-area:q}.ing>.u{grid-area:u}.ing>.s{grid-area:s}.ing>.tot{grid-area:t;text-align:left}.ing>.x{grid-area:x}
+  .ing .tot::before{content:"Total: ";font-weight:400;color:var(--muted)}
+  .ing.head{display:none}
+  .ing.ro{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:none}.ing.ro .pp{grid-column:1}
+}
+ .compra .bpen{background:transparent;border:1px solid rgb(255 255 255/.35);color:#fff;border-radius:7px;padding:2px 8px;min-height:30px;font-size:13px;cursor:pointer;margin-inline-start:4px}
+.compra li.bedit{display:block;background:rgb(255 255 255/.08);border-radius:10px;padding:12px}
+.compra .bef{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:8px}
+.compra .bef label{font-size:12px;color:#cfe0d6;display:grid;gap:3px}
+.compra .bef input,.compra .bef select,.compra .badd input,.compra .badd select{font-size:16px;min-height:40px;border-radius:8px;border:0;background:#fff;color:#14231d;padding:4px 8px;width:100%}
+.compra .bea{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.compra li.bedit small{display:block;color:#cfe0d6;font-size:12px;margin-top:6px}
+.compra .badd{display:grid;grid-template-columns:auto minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.3fr) auto;gap:8px;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid rgb(255 255 255/.25)}
+.compra .bhid{font-size:13px;color:#cfe0d6;margin-top:12px}
+@media(max-width:640px){.compra .bef,.compra .badd{grid-template-columns:minmax(0,1fr)}}
+.compra .btn:not(.primary){color:#fff;border-color:#cfe0d6}
+.compra .bsec{margin:14px 0 6px;font-weight:800;color:var(--gold);font-size:15px}
+.compra ul{list-style:none;margin:0;padding:0}
+.compra li{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,150px);gap:6px 12px;align-items:center;padding:8px 0;border-bottom:1px dashed rgb(255 255 255/.2)}
+.compra li input[type=checkbox]{width:22px;height:22px;accent-color:#2fb36d}
+.compra li .bq{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--gold)}
+.compra li small{display:block;color:#cfe0d6;font-size:12px}
+.compra li select{font-size:14px;min-height:34px;border-radius:8px;border:0;background:rgb(255 255 255/.12);color:#fff;padding:2px 6px}
+.compra li select option{color:#111}
+.compra li.ok>span:nth-child(2){text-decoration:line-through;opacity:.65}
+.compra.hide-ok li.ok{display:none}
+@media(max-width:600px){.compra li{grid-template-columns:auto minmax(0,1fr) auto}.compra li select{grid-column:2/-1}.ings .hide-s{display:none}}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 16px}
+
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.cards{margin-top:-30px}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cards{grid-template-columns:minmax(0,1fr)}header.top a.home{font-size:17px}nav a{padding:6px 10px}.tl li{grid-template-columns:minmax(0,1fr);gap:2px}table{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.flake,.fw,.sleigh,.belen,#stars circle{animation:none!important}.card{transition:none}}
+.flake{animation:fall linear infinite}
+@keyframes fall{from{transform:translateY(-20px)}to{transform:translateY(110vh)}}
+.fw{transform-origin:center;transform-box:fill-box;animation:pop 3.2s ease-out infinite}
+.sleigh{animation:fly 6s ease-in-out infinite}
+@keyframes fly{0%,100%{transform:translate(0,0)}50%{transform:translate(-14px,-6px)}}
+.belen{animation:shine 3.5s ease-in-out infinite;transform-origin:330px 70px;transform-box:view-box}
+@keyframes shine{0%,100%{opacity:1}50%{opacity:.82}}
+#stars circle:nth-child(3n){animation:tw 2.6s ease-in-out infinite}
+#stars circle:nth-child(5n){animation:tw 3.4s ease-in-out infinite .8s}
+@keyframes tw{50%{opacity:.25}}
+@keyframes pop{0%{transform:scale(.2);opacity:0}15%{opacity:1}70%{transform:scale(1);opacity:.9}100%{transform:scale(1.1);opacity:0}}
+</style>
+</head>
+<body>
+
+<!-- CANDADO -->
+<section id="lock">
+  <svg class="snow" id="snow1" aria-hidden="true"></svg>
+  <form id="lockform" autocomplete="off">
+    <h1>Casa Rural Nochevieja 2026</h1>
+    <p>Elige tu nombre y pon tu contraseña.</p>
+    <label for="who" class="sr" style="position:absolute;left:-9999px">¿Quién eres?</label>
+    <select id="who" required></select>
+    <label for="pw" class="sr" style="position:absolute;left:-9999px">Contraseña</label>
+    <input id="pw" type="password" placeholder="Contraseña" required style="margin-top:10px">
+    <button type="submit">Entrar</button>
+    <div id="err" role="alert"></div>
+  </form>
+</section>
+
+<!-- APP -->
+<div id="app" hidden>
+<header class="top"><div class="wrap">
+  <a class="home" href="#inicio">Nochevieja 2026</a>
+  <span class="curv" id="curView"></span>
+  <button id="menuBtn" type="button" aria-expanded="false" aria-controls="topMenu" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+  <div class="menu" id="topMenu">
+  <nav>
+    <a href="#organizacion" data-v="organizacion">Organización</a>
+    <a href="#planificacion" data-v="planificacion">Planificación</a>
+    <a href="#comidas" data-v="comidas">Comidas</a>
+    <a href="#money" data-v="money">Money</a>
+    <a href="#registro" data-v="registro" hidden>Registro</a>
+  </nav>
+  <span id="meChip" class="me"></span>
+  <span id="syncSt" class="sync" title="Estado de los datos">Conectando…</span>
+  <button id="out" type="button">Salir</button>
+  </div>
+</div></header>
+
+<!-- INICIO -->
+<main id="v-inicio" class="view">
+  <section class="hero">
+    <div class="wrap">
+      <h1>Casa Rural Nochevieja 2026</h1>
+      <p class="sub">Familia Meseguer · 31 de diciembre – 2 de enero</p>
+    </div>
+    <svg class="scene" viewBox="0 0 1200 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a24"/><stop offset=".6" stop-color="#0d1a4a"/><stop offset="1" stop-color="#1d3170"/></linearGradient>
+        <radialGradient id="moonglow"><stop offset=".55" stop-color="#fff6d8" stop-opacity=".35"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
+        <radialGradient id="starglow"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".25" stop-color="#ffe08a" stop-opacity=".45"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="portalglow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset=".45" stop-color="#ffb84d" stop-opacity=".28"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient>
+        <linearGradient id="tail" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4" stop-opacity=".9"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient>
+        <!-- rey mago en camello (silueta), pies en y=0 -->
+        <g id="king" fill="#0a1233">
+          <path d="M-22 0l2-16q-6-2-6-12q0-10 12-13q6-12 14-2q8-8 14 2q8 1 10 8l6-12q2-6 8-6h6l-2 4h-4l-6 16q-2 6-6 6v9l2 16h-3l-3-14h-3l-1 14h-3l-1-15h-16l-2 15h-3l-1-15q-2 0-3 1l-2 14Z"/>
+          <path d="M-3-44q0-8 6-10l-2-6 3 3 2-5 2 5 3-3-2 6q6 2 6 10l-3 8h-12Z"/>
+          <circle cx="3" cy="-57" r="4"/>
+        </g>
+        <!-- reno volando (silueta) mirando a la izquierda -->
+        <g id="reno">
+          <g stroke="#0a1233" stroke-width="2.6" stroke-linecap="round" fill="none">
+            <path d="M4 3 L-9 7 M7 4 L-7 11 M23 3 L36 6 M21 4 L33 11"/>
+            <path d="M-8 -17 l-3 -9 m3 9 l-8 -4 m11 4 l2 -10 m-2 10 l7 -6"/>
+          </g>
+          <ellipse cx="14" cy="0" rx="14" ry="6.5" fill="#0a1233" stroke="#d9e2ff" stroke-opacity=".35"/>
+          <path d="M3 -3 Q-2 -9 -5 -14 L-1 -16 Q4 -9 8 -5 Z" fill="#0a1233"/>
+          <ellipse cx="-8" cy="-15" rx="6" ry="3.6" fill="#0a1233" transform="rotate(-15 -8 -15)"/>
+          <path d="M27 -3 l5 -4" stroke="#0a1233" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+        <!-- cabra -->
+        <g id="cabra">
+          <path d="M-20-24q-2-10 8-12h26q10 0 10 10v8q0 6-6 6h-30q-8 0-8-12Z" fill="var(--cab,#f4f1ea)"/>
+          <path d="M-16-6v14M-9-6v14M10-6v14M17-6v14" stroke="var(--cab,#f4f1ea)" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M-16 8v1M-9 8v1M10 8v1M17 8v1" stroke="#3a2a1e" stroke-width="5" stroke-linecap="round"/>
+          <path d="M-14-30q-6-14-18-14q-8 0-8 7q0 6 8 8l8 4Z" fill="var(--cab,#f4f1ea)"/>
+          <path d="M-30-43q-2-12 10-14m-6 16q4-12 14-12" fill="none" stroke="#8b7355" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M-36-32q-4 8-2 12" stroke="#d8d2c4" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="-29" cy="-39" r="1.8" fill="#222"/>
+          <path d="M-22-44l-8-4 4 6Z" fill="var(--cab,#f4f1ea)"/>
+          <path d="M23-28l6-8" stroke="var(--cab,#f4f1ea)" stroke-width="4" stroke-linecap="round"/>
+          <path d="M-4-30q6 6 14 0" fill="var(--manch,transparent)"/>
+        </g>
+        <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d7e4de"/></linearGradient>
+        <radialGradient id="glow"><stop offset="0" stop-color="#ffd877" stop-opacity=".9"/><stop offset="1" stop-color="#ffd877" stop-opacity="0"/></radialGradient>
+        <g id="tree"><rect x="-5" y="0" width="10" height="18" fill="#3b2a1e"/><path d="M0-80 L-34 0 H34Z" fill="#0f4532"/><path d="M0-80 L0 0 H34Z" fill="#0b3527"/><path d="M0-80 L-22-36 Q0-30 22-36Z" fill="#fff" opacity=".9"/></g>
+        <g id="burst"><g stroke-width="3" stroke-linecap="round">
+          <path d="M0-14V-44M0 14V44M-14 0H-44M14 0H44M10-10L31-31M-10 10L-31 31M10 10L31 31M-10-10L-31-31"/></g></g>
+      </defs>
+      <rect width="1200" height="440" fill="none"/>
+      <g fill="#fff" id="stars"></g>
+      <!-- estrella de Belén -->
+      <g transform="translate(820 40)"><g class="belen">
+        <circle cx="330" cy="70" r="60" fill="url(#starglow)"/>
+        <path d="M330 70 L326 188 L334 188 Z" fill="url(#tail)" opacity=".5"/>
+        <path d="M330 40 L335 65 L360 70 L335 75 L330 100 L325 75 L300 70 L325 65 Z" fill="#fff6d8"/>
+        <path d="M330 56 L332 68 L344 70 L332 72 L330 84 L328 72 L316 70 L328 68 Z" fill="#fff"/>
+      </g></g>
+      <!-- luna y renos -->
+      <g transform="translate(-790 45)">
+      <circle cx="960" cy="110" r="105" fill="url(#moonglow)"/>
+      <circle cx="960" cy="110" r="58" fill="#f6efd6"/>
+      <circle cx="940" cy="95" r="9" fill="#e7dfc2"/><circle cx="975" cy="132" r="12" fill="#e7dfc2"/><circle cx="985" cy="88" r="6" fill="#e7dfc2"/>
+      <g class="sleigh">
+        <use href="#reno" x="868" y="104"/><use href="#reno" x="906" y="98"/><use href="#reno" x="944" y="104"/><use href="#reno" x="982" y="98"/>
+        <path d="M876 108 L1028 112 M914 102 L1028 112 M952 108 L1028 112 M990 102 L1028 112" stroke="#d9e2ff" stroke-opacity=".5" stroke-width="1"/>
+        <path d="M1024 104 h40 q8 0 8 -10 v-6 h6 v10 q0 18 -18 18 h-34 q-6 0 -6 -6 Z M1020 122 q-4 0 -4 -4 M1022 124 h58 q8 0 10 -8" fill="#0a1233" stroke="#d9e2ff" stroke-opacity=".35" stroke-width="1"/>
+        <path d="M1030 96 q8 -14 22 -8 v8 Z" fill="#0a1233"/>
+      </g>
+      </g>
+      <g transform="translate(560 95) scale(.8)"><use href="#burst" stroke="#e9c46a" class="fw"/></g>
+      <g transform="translate(760 140) scale(.8)"><use href="#burst" stroke="#ff6b78" class="fw" style="animation-delay:1.4s"/></g>
+      <path d="M0 330 Q250 250 520 310 T1200 290 V440 H0Z" fill="#cfe0d8"/>
+      <!-- Reyes Magos a lo lejos, en sombra sobre la loma -->
+      <!-- portal de Belén, pequeño y al fondo -->
+      <g transform="translate(1150 301) scale(1.15)">
+        <ellipse cx="0" cy="-16" rx="46" ry="30" fill="url(#portalglow)"/>
+        <ellipse cx="0" cy="0" rx="30" ry="3.5" fill="#c9a35a" opacity=".55"/>
+        <path d="M-21 0 V-23 H21 V0 Z" fill="#ffcf73"/>
+        <path d="M-21 -23 H21 V-17 Q0 -12 -21 -17 Z" fill="#ffe7a8" opacity=".8"/>
+        <g fill="#3a2614">
+          <circle cx="-12" cy="-15.5" r="2.6"/><path d="M-15.5 0 L-14.5 -12 Q-12 -13.5 -9.5 -12 L-8.5 0 Z"/><path d="M-16.5 -8 L-17.5 1" stroke="#3a2614" stroke-width="1.2"/>
+          <circle cx="11" cy="-10.5" r="2.4"/><path d="M6.5 0 Q7 -8 11 -8 Q15 -8 15.5 0 Z"/>
+          <path d="M-5 0 L-3.5 -5 H3.5 L5 0 Z"/>
+        </g>
+        <ellipse cx="0" cy="-5.6" rx="3.2" ry="1.6" fill="#fff6d8"/>
+        <rect x="-24" y="-26" width="4" height="26" fill="#4a2f1d"/><rect x="20" y="-26" width="4" height="26" fill="#4a2f1d"/>
+        <path d="M-32 -24 L0 -42 L32 -24 L28 -21 L0 -36.5 L-28 -21 Z" fill="#6b4426"/>
+        <path d="M-32 -24 L0 -42 L32 -24" fill="none" stroke="#f4f1ea" stroke-width="2" opacity=".85"/>
+        <path d="M-22 -24 L-8 -32 M-12 -24 L0 -31 M10 -30 L22 -24" stroke="#8a5a32" stroke-width="1.2" opacity=".7"/>
+      </g>
+      <g class="reyes" opacity=".92">
+        <use href="#king" x="0" y="0" transform="translate(172 293) scale(.82)"/>
+        <use href="#king" x="0" y="0" transform="translate(228 287) scale(.82)"/>
+        <use href="#king" x="0" y="0" transform="translate(284 285) scale(.82)"/>
+      </g>
+      <path d="M0 370 Q300 310 640 360 T1200 350 V440 H0Z" fill="url(#hill)"/>
+      <!-- casa -->
+      <g transform="translate(520 220)">
+        <ellipse cx="80" cy="150" rx="210" ry="18" fill="#000" opacity=".12"/>
+        <circle cx="80" cy="90" r="190" fill="url(#glow)" opacity=".35"/>
+        <rect x="-30" y="40" width="220" height="110" fill="#e9dcc6"/>
+        <rect x="120" y="40" width="70" height="110" fill="#d4c4aa"/>
+        <path d="M-50 46 L80 -30 L210 46Z" fill="#9c2a2a"/>
+        <path d="M80 -30 L210 46 H160Z" fill="#7d1f22"/>
+        <path d="M-50 46 L80 -30 L210 46 L196 46 L80 -18 L-36 46Z" fill="#fff"/>
+        <rect x="140" y="-24" width="22" height="40" fill="#8a7a66"/><rect x="136" y="-30" width="30" height="8" fill="#fff"/>
+        <g fill="#ffd877"><rect x="-10" y="64" width="34" height="30" rx="2"/><rect x="40" y="64" width="34" height="30" rx="2"/><rect x="134" y="64" width="34" height="30" rx="2"/><rect x="-10" y="108" width="34" height="30" rx="2"/><rect x="134" y="108" width="34" height="30" rx="2"/></g>
+        <rect x="58" y="104" width="44" height="46" rx="3" fill="#5a3a24"/><circle cx="94" cy="128" r="3" fill="#e9c46a"/>
+        <!-- el abuelo, sentado junto a la puerta con gorro navideño -->
+        <g class="abuelo" transform="translate(33 150) scale(1.3)">
+          <ellipse cx="0" cy="0" rx="20" ry="2.6" fill="#000" opacity=".15"/>
+          <path d="M-18 0 L-11 -27 Q-9.5 -31 -6.5 -29.5" fill="none" stroke="#6b4426" stroke-width="2" stroke-linecap="round"/>
+          <g fill="#7a4e2c"><rect x="-13" y="-37" width="3" height="37" rx="1"/><rect x="-13" y="-17" width="24" height="3.5" rx="1"/><rect x="8" y="-14" width="2.6" height="14"/><rect x="-11" y="-14" width="2.6" height="14"/></g>
+          <path d="M-9 -20 H6 V-14 H-9 Z" fill="#6b6f76"/>
+          <path d="M3 -20 H9 V-3 H3 Z" fill="#6b6f76"/>
+          <ellipse cx="8.5" cy="-1.6" rx="5" ry="2.4" fill="#8e2a2a"/>
+          <path d="M-11 -35 Q-11 -38 -7 -38 H0 Q4 -38 4 -34 L5 -18 H-10 Z" fill="#4f6b45"/>
+          <path d="M-3.5 -37 L-3.5 -19" stroke="#3d5436" stroke-width="1"/>
+          <circle cx="-2" cy="-30" r=".8" fill="#e9dcc6"/><circle cx="-2" cy="-26" r=".8" fill="#e9dcc6"/><circle cx="-2" cy="-22" r=".8" fill="#e9dcc6"/>
+          <path d="M1 -34 Q8 -30 9 -23" fill="none" stroke="#4f6b45" stroke-width="3.6" stroke-linecap="round"/>
+          <rect x="7.5" y="-26" width="5" height="5.5" rx="1" fill="#fff"/><path d="M12.5 -25 q2.4 .8 0 3" fill="none" stroke="#fff" stroke-width="1"/>
+          <path d="M9 -27.5 q1 -2 0 -3.5 M11 -27.5 q1 -2 0 -3.5" stroke="#fff" stroke-width=".7" opacity=".7" fill="none"/>
+          <circle cx="-3.5" cy="-44" r="6.6" fill="#f1c7a5"/>
+          <path d="M-10 -44.5 q-1.5 3 .4 5.5 M3 -44.5 q1.5 3 -.4 5.5" stroke="#f4f1ea" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          <circle cx="-6" cy="-44.3" r="2" fill="#fff" fill-opacity=".35" stroke="#2b2b2b" stroke-width=".8"/>
+          <circle cx="-1" cy="-44.3" r="2" fill="#fff" fill-opacity=".35" stroke="#2b2b2b" stroke-width=".8"/>
+          <path d="M-4 -44.3 h1" stroke="#2b2b2b" stroke-width=".8"/>
+          <path d="M-6.4 -40.6 q2.9 -1.6 5.8 0" stroke="#f4f1ea" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+          <path d="M-5.4 -38.6 q1.9 1 3.8 0" stroke="#a5603f" stroke-width=".8" fill="none"/>
+          <path d="M-11 -48.5 Q-7 -60 1 -58 Q7 -57 9 -51" fill="#c8202f"/>
+          <circle cx="9.4" cy="-50.4" r="2.6" fill="#fff"/>
+          <rect x="-11.8" y="-50.5" width="16.6" height="4" rx="2" fill="#fff"/>
+        </g>
+        <circle cx="80" cy="92" r="9" fill="none" stroke="#0f4532" stroke-width="5"/><circle cx="80" cy="84" r="3" fill="#c8202f"/>
+      </g>
+      <!-- cabras de la finca -->
+      <use href="#cabra" transform="translate(318 346) scale(.95)"/>
+      <use href="#cabra" transform="translate(372 344) scale(-.85 .85)" style="--cab:#7a5236"/>
+      <use href="#cabra" transform="translate(780 384) scale(-.95 .95)" style="--cab:#e9e4d8"/>
+      <use href="#cabra" transform="translate(1030 378) scale(.8)" style="--cab:#3b3330"/>
+      <use href="#tree" x="120" y="372"/><use href="#tree" x="190" y="356" transform="translate(190 356) scale(.8) translate(-190 -356)"/>
+      <use href="#tree" x="420" y="360"/><use href="#tree" x="860" y="352" transform="translate(860 352) scale(1.15) translate(-860 -352)"/>
+      <use href="#tree" x="940" y="364" transform="translate(940 364) scale(.85) translate(-940 -364)"/><use href="#tree" x="1100" y="360"/>
+      <text x="600" y="425" text-anchor="middle" font-family="Berkshire Swash,serif" font-size="30" fill="#0e3b2c">¡Feliz 2027!</text>
+    </svg>
+  </section>
+  <section class="band"><div class="wrap">
+    <div class="cards">
+      <a class="card" href="#organizacion">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="32" rx="5" fill="#0e3b2c"/><rect x="6" y="10" width="36" height="9" rx="4" fill="#c8202f"/><g fill="#fff"><rect x="12" y="24" width="7" height="6"/><rect x="21" y="24" width="7" height="6"/><rect x="30" y="24" width="7" height="6"/><rect x="12" y="32" width="7" height="6"/></g></svg>
+        <h2>Organización</h2>
+        <p>Fechas, familias, casa y reparto de habitaciones.</p>
+      </a>
+      <a class="card" href="#planificacion">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="25" r="18" fill="#0e3b2c"/><circle cx="24" cy="25" r="14" fill="#fff"/><path d="M24 15v10l7 4" stroke="#c8202f" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>
+        <h2>Planificación</h2>
+        <p>El plan de cada día por franjas horarias.</p>
+      </a>
+      <a class="card" href="#comidas">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="32" rx="19" ry="8" fill="#0e3b2c"/><ellipse cx="24" cy="30" rx="14" ry="5" fill="#e9dcc6"/><path d="M14 18c0-6 4-10 10-10s10 4 10 10" fill="none" stroke="#c8202f" stroke-width="4" stroke-linecap="round"/></svg>
+        <h2>Comidas</h2>
+        <p>Qué se come en cada momento y quién se encarga.</p>
+      </a>
+      <a class="card" href="#money">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#c8202f"/><circle cx="24" cy="24" r="13" fill="none" stroke="#fff" stroke-width="2"/><text x="24" y="31" text-anchor="middle" font-size="19" font-weight="800" fill="#fff" font-family="Nunito,sans-serif">€</text></svg>
+        <h2>Money</h2>
+        <p>Coste de la casa y lo que paga cada familia.</p>
+      </a>
+    </div>
+    <div class="facts" id="facts"></div>
+  </div></section>
+</main>
+
+<!-- PLANIFICACIÓN -->
+<main id="v-planificacion" class="view page band" hidden><div class="wrap">
+  <h2 class="t">Planificación</h2>
+  <p class="lead">El plan de los tres días por franjas horarias. Se pueden poner cosas a la vez: mientras unos preparan la cena, los niños juegan. Toca un bloque para cambiarlo.</p>
+  <div class="cal-wrap">
+    <div class="cal-days" role="tablist" id="calTabs"></div>
+    <div class="cal" id="cal">
+      <div class="cal-hours" id="calHours"></div>
+      <div class="cal-cols" id="calCols"></div>
+    </div>
+    <div class="cal-legend" id="calLegend"></div>
+  </div>
+  <form class="box pform" id="pForm">
+    <h3 id="pFormT">Añadir al plan</h3>
+    <div class="pgrid">
+      <div><label for="pD">Día</label><select id="pD"></select></div>
+      <div><label for="pS">Desde</label><input id="pS" type="time" required value="20:00"></div>
+      <div><label for="pE">Hasta</label><input id="pE" type="time" required value="21:00"></div>
+      <div class="wide"><label for="pT">Qué se hace</label><input id="pT" required placeholder="Preparación de la cena"></div>
+      <div><label for="pG">Quién</label><select id="pG"></select></div>
+    </div>
+    <div class="actions" style="margin-top:12px">
+      <button class="btn primary" type="submit" id="pSave">Añadir</button>
+      <button class="btn" type="button" id="pDel" hidden>Borrar</button>
+      <button class="btn" type="button" id="pCancel" hidden>Cancelar</button>
+    </div>
+    <p class="note">Las horas de madrugada (hasta las 03:00) se ponen en el mismo día: las 00:30 del 31 son la noche de fin de año. El plan que viene de inicio es un ejemplo para editar.</p>
+  </form>
+</div></main>
+
+<!-- REGISTRO (solo administradores) -->
+<main id="v-registro" class="view page band" hidden><div class="wrap">
+  <h2 class="t">Registro de cambios</h2>
+  <p class="lead">Quién ha cambiado qué y cuándo. Solo lo ven los administradores. "Deshacer" devuelve ese apartado a como estaba justo antes del cambio (solo se puede con el último cambio de cada apartado).</p>
+  <div class="logfil" id="logFil"></div>
+  <div class="box"><ol class="log" id="logList"></ol></div>
+</div></main>
+
+<!-- ORGANIZACIÓN -->
+<main id="v-organizacion" class="view page band" hidden><div class="wrap">
+  <h2 class="t">Organización</h2>
+  <div class="subtabs" role="tablist">
+    <button type="button" role="tab" class="st" data-p="o-fam" aria-selected="true">Familias</button>
+    <button type="button" role="tab" class="st" data-p="o-hab" aria-selected="false">Reparto de habitaciones</button>
+    <button type="button" role="tab" class="st" data-p="o-datos" aria-selected="false">Datos importantes</button>
+    <button type="button" role="tab" class="st" data-p="o-deco" aria-selected="false">Decoración</button>
+    <button type="button" role="tab" class="st" data-p="o-turnos" aria-selected="false">Turnos</button>
+  </div>
+  <section id="o-fam">
+  <p class="lead">Datos generales de la escapada de fin de año.</p>
+  <div class="grid2">
+    <div class="box">
+      <h3>La casa</h3>
+      <ul>
+        <li>Finca de dos plantas con piscina</li>
+        <li>Entrada: 31 de diciembre a las 16:00</li>
+        <li>Salida: 2 de enero después de comer, sobre las 17:00 (2 noches)</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Habitaciones</h3>
+      <ul>
+        <li>Hab. 5 (planta baja): el abuelo</li>
+        <li>Hab. 6 (planta primera): no se usa, no tiene radiador</li>
+        <li>Salón planta baja: 4 sofás cama</li>
+        <li>Reparto completo: pestaña <b>Reparto de habitaciones</b></li>
+      </ul>
+    </div>
+  </div>
+  <h3 style="margin-top:28px">Quién viene</h3>
+  <div class="box"><table class="stack"><thead><tr><th>Familia</th><th>Quiénes</th><th class="n">Padres</th><th class="n">Hijos</th><th class="n">Total</th></tr></thead>
+    <tbody id="famRows"></tbody><tfoot id="famFoot"></tfoot></table></div>
+  </section>
+  <section id="o-hab" hidden>
+  <p class="lead" style="margin-bottom:14px">Cada cama del plano es un hueco para una persona: 2 en las de matrimonio, 10 en las literas, 1 por sofá cama y las 2 supletorias de la Hab. 1. Toca un hueco para ir a su selector. El contador de cada familia indica personas con cama / total, y debajo quién falta.</p>
+  <p class="permnote pn-camas">El reparto de camas lo hacen los administradores.</p>
+  <div class="plano">
+  <section class="pl-sheet">
+    <div class="pl-tabs" role="tablist">
+      <button class="pl-tab" role="tab" type="button" aria-selected="true" data-f="pb">Planta baja</button>
+      <button class="pl-tab" role="tab" type="button" aria-selected="false" data-f="p1">Planta primera</button>
+      <button class="pl-tab" role="tab" type="button" aria-selected="false" data-f="ex">Exterior</button>
+    </div>
+    <div class="plan" id="pl-pb"></div>
+    <div class="plan" id="pl-p1" hidden></div>
+    <div class="plan" id="pl-ex" hidden>
+    <svg class="ext" viewBox="0 0 600 540" role="img" aria-label="Plano exterior">
+      <path class="furn" d="M395 0 v170 q60 30 160 60 M480 120 q40 20 90 30" stroke-dasharray="4 4"/><text class="sub" x="440" y="70">camino de acceso</text>
+      <rect class="rm roof" x="60" y="15" width="140" height="145"/><text class="lbl" x="72" y="80">Casa</text><text class="sub" x="72" y="98">tejado de teja</text>
+      <rect class="rm out" x="200" y="20" width="190" height="130" style="stroke-dasharray:none"/><text class="lbl" x="212" y="80">Otra cubierta</text><text class="sub" x="212" y="98">edificio / anexo</text>
+      <rect class="rm out" x="45" y="165" width="180" height="85" style="stroke-dasharray:none"/><text class="lbl" x="55" y="190">Terraza</text><text class="sub" x="55" y="208">mesas exteriores</text>
+      <circle class="furn" cx="160" cy="215" r="14"/><circle class="furn" cx="200" cy="225" r="12"/>
+      <rect class="rm out" x="225" y="185" width="125" height="155" style="stroke-dasharray:none"/>
+      <rect class="rm pool" x="252" y="205" width="68" height="90"/><text class="lbl" x="258" y="255">Piscina</text>
+      <g class="furn"><rect x="232" y="305" width="22" height="26"/><rect x="278" y="312" width="18" height="22"/><rect x="320" y="305" width="22" height="26"/></g><text class="sub" x="232" y="355">tumbonas</text>
+      <path class="rm green" d="M362 215 h85 q35 10 30 60 q-5 50 -40 70 h-65 z"/><text class="lbl" x="372" y="275">Jardín</text>
+      <rect class="rm roof" x="15" y="240" width="45" height="230"/><text class="sub" transform="translate(42 440) rotate(-90)">tejadillo</text>
+      <rect class="rm out" x="60" y="255" width="155" height="205" style="stroke-dasharray:none"/><rect class="furn" x="75" y="320" width="105" height="105"/>
+      <text class="lbl" x="72" y="285">Terraza</text><text class="sub" x="72" y="303">recuadro central</text>
+      <g class="compass" transform="translate(555,480)"><path d="M0 30 v-50 M0 -20 l-6 10 M0 -20 l6 10"/><text x="-5" y="-26">N</text></g>
+    </svg>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--room)"></i>Dormitorio / estancia</span><span><i style="background:var(--wet)"></i>Baño</span>
+      <span><i style="background:var(--cook)"></i>Cocina</span><span><i style="background:var(--hall)"></i>Pasillo / escalera</span>
+    </div>
+    <p class="pl-note">Cada planta está orientada como en el croquis (la brújula indica el norte). Las medidas son aproximadas; lo fiable es la distribución y el número de camas.</p>
+  </section>
+  <aside class="pl-sheet">
+    <div><h3>Familias</h3><div class="famlist" id="plFams"></div></div>
+    <div><h3>Habitaciones</h3><div class="rooms" id="plRooms"></div></div>
+    <button class="btn" id="plReset" type="button">Vaciar todas las camas</button>
+  </aside>
+  </div>
+  </section>
+  <section id="o-datos" hidden>
+  <p class="lead" style="margin-bottom:14px">Lo que nos ha contado el casero. Léelo antes de hacer la maleta.</p>
+  <div class="grid2" style="margin-bottom:18px">
+    <div class="box key llevar"><h3>🧺 Hay que llevar o comprar</h3><ul>
+      <li><b>Pastillas para encender el fuego</b> de la chimenea</li>
+      <li><b>Platos desechables</b> (recomendado: no hay lavavajillas)</li>
+      <li>Cápsulas <b>Dolce Gusto</b> si queréis ese café</li>
+      <li>Bolsas de basura: hay que bajarla a la Parroquia</li>
+    </ul></div>
+    <div class="box key ojo"><h3>⚠️ Ojo</h3><ul>
+      <li><b>No se pueden usar bengalas ni petardos</b> en la finca</li>
+      <li>Si se enchufa todo a la vez, <b>puede saltar la luz</b>: cuidado con los calefactores</li>
+      <li><b>No hay wifi normal</b>, solo por satélite; cobertura móvil escasa</li>
+      <li><b>No hay lavavajillas</b></li>
+      <li>La <b>cocina de arriba no funciona</b>; el horno de abajo sí (gas)</li>
+      <li>Bar Cabrera <b>cerrado desde el verano</b>: el casero buscará otra opción para el arroz del día 1</li>
+    </ul></div>
+  </div>
+  <div class="dgrid">
+    <div class="box"><h3>Llegada y salida</h3><ul>
+      <li>Entrada el 31 a las <b>16:00</b></li>
+      <li>Salida el 2 <b>después de comer y recoger</b>, sobre las 17:00</li>
+      <li>Aparcamiento para los 7 coches: de sobra</li></ul></div>
+    <div class="box"><h3>Camas y ropa</h3><ul>
+      <li>Sábanas para todas las camas, literas, supletorias y sofás cama</li>
+      <li>Toalla de ducha para cada uno y toallas de mano en cada baño</li>
+      <li>Mantas y edredones de sobra</li></ul></div>
+    <div class="box"><h3>Calefacción y agua</h3><ul>
+      <li>Calefacción <b>automática</b>, ya programada</li>
+      <li>Además deja calefactores eléctricos</li>
+      <li>Agua caliente con caldera de gasoil (nadie se ha quejado)</li></ul></div>
+    <div class="box"><h3>Chimenea</h3><ul>
+      <li>Solo hay chimenea en el <b>salón de abajo</b></li>
+      <li>El casero pone la leña para los dos días</li>
+      <li>Las pastillas de encender las llevamos nosotros</li></ul></div>
+    <div class="box"><h3>Cocina y menaje</h3><ul>
+      <li>Cafetera italiana y Dolce Gusto · tostador · microondas</li>
+      <li>Dos neveras con congelador</li>
+      <li>Platos, vasos, copas y cubiertos para 30</li>
+      <li>Bandejas, ollas, paellera y quemador</li>
+      <li><b>Horno de la cocina de abajo: funciona</b> (es de gas)</li>
+      <li><b>La cocina de arriba no funciona</b></li></ul></div>
+    <div class="box"><h3>Exterior</h3><ul>
+      <li>Se puede usar la <b>barbacoa</b></li>
+      <li>Piscina <b>vallada y tapada</b></li>
+      <li>Música sin límite de horario ni de ruido</li></ul></div>
+    <div class="box"><h3>La Parroquia (a 3 km)</h3><ul>
+      <li><b>Supermercado</b> (muy bueno)</li>
+      <li>Contenedores de basura</li>
+      <li>Médico y enfermera 24 h</li>
+      <li><b>Misa el 1 de enero:</b> Parroquia de San José (La Parroquia), Plaza de la Iglesia s/n · horario pendiente de confirmar. <a href="https://misas.org/p/parroquia-de-san-jose-la-parroquia-lorca" target="_blank" rel="noopener" style="color:inherit;font-weight:800">Ver en misas.org</a></li></ul></div>
+    <div class="box"><h3>Seguridad</h3><ul>
+      <li>Hay botiquín y extintor en la casa</li>
+      <li>Médico 24 h en la Parroquia</li></ul></div>
+  </div>
+  </section>
+  <section id="o-turnos" hidden>
+    <p class="lead">Turnos de los hijos para poner y recoger la mesa y tener ordenadas las zonas comunes. No es limpieza: es que no lo hagan siempre los mismos. Son 6 grupos de 3 primos de familias distintas y cada grupo tiene 2 turnos.</p>
+    <div class="tstate" id="tState"></div>
+    <div class="actions tact" id="tAct"></div>
+    <p class="note" id="tMsg"></p>
+    <div class="mine" id="tMine"></div>
+    <div class="tgroups" id="tGroups"></div>
+    <h3 class="edit-h">Cuadrante por días</h3>
+    <div class="tdays" id="tDays"></div>
+    <h3 class="edit-h">Qué hay que hacer en cada turno</h3>
+    <div class="dgrid" id="tTasks"></div>
+  </section>
+  <section id="o-deco" hidden>
+    <p class="lead">Describe el cartel que quieres (para qué es, para quién y qué dibujos lleva) y se genera al momento para verlo e imprimirlo en A4.</p>
+    <div class="deco">
+      <form class="box dform" id="dForm">
+        <label for="dDesc">¿Qué cartel quieres?</label>
+        <textarea id="dDesc" rows="4" required placeholder="Cartel para la habitación de mi familia con dinosaurios y unicornios"></textarea>
+        <div class="dideas" id="dIdeas"></div>
+        <div class="dfields">
+          <div><label for="dTit">Título del cartel</label><input id="dTit" placeholder="Se rellena solo"></div>
+          <div><label for="dSub">Texto pequeño</label><input id="dSub" placeholder="Nochevieja 2026 · Familia Meseguer"></div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" type="submit">Generar cartel</button>
+          <button class="btn" type="button" id="dAgain">Otra versión</button>
+          <button class="btn" type="button" id="dSave">Guardar en la galería</button>
+        </div>
+        <p class="note">Dibujos disponibles: <span id="dList"></span>. Escribe cualquiera de ellos en la descripción.</p>
+      </form>
+      <div class="dprev">
+        <div class="paper" id="dPaper"></div>
+        <div class="actions">
+          <button class="btn primary" type="button" id="dPrint">Imprimir</button>
+          <a class="btn" id="dDown" download="cartel-nochevieja.svg" href="#">Descargar</a>
+        </div>
+        <p class="note" id="dMsg"></p>
+      </div>
+    </div>
+    <h3 class="edit-h">Galería de carteles</h3>
+    <div class="dgal" id="dGal"></div>
+  </section>
+</div></main>
+
+<!-- COMIDAS -->
+<main id="v-comidas" class="view page band" hidden><div class="wrap">
+  <h2 class="t">Comidas</h2>
+  <div class="subtabs" role="tablist">
+    <button type="button" role="tab" class="st" data-p="c-plan" aria-selected="true">Planificación chefs</button>
+    <button type="button" role="tab" class="st" data-p="c-quien" aria-selected="false">Cena de Nochevieja</button>
+    <button type="button" role="tab" class="st" data-p="c-menu" aria-selected="false">Menú y compra</button>
+  </div>
+  <section id="c-plan">
+    <p class="lead">Qué se come en cada momento. Los de comidas deciden aquí y todos ven la decisión.</p>
+    <p class="permnote pn-comidas">Las decisiones las toman los de comidas. Si tienes una idea, díselo a ellos.</p>
+    <div class="chefs" id="chefs"></div>
+  </section>
+  <section id="c-quien" hidden>
+  <p class="lead">En la cena de Nochevieja cada familia lleva algo distinto. Apunta aquí lo que lleva cada una para no repetir. Las bebidas y extras comunes (cava, uvas, hielo…) van en <b>Menú y compra</b>.</p>
+  <p class="howto"><b>Importante:</b> cuando compres lo de tu plato, pásale el ticket al administrador de tu familia para que lo apunte en <a href="#money">Money → Gastos de fiesta</a> y se reparta entre todos.</p>
+  <p class="permnote pn-comidas">Lo apuntan las personas encargadas de comidas de cada familia. Si quieres cambiar algo, díselo a ellas.</p>
+  <div class="meals" id="meals"></div>
+  </section>
+  <section id="c-menu" hidden>
+    <p class="lead">Lo que se compra entre todos: desayunos y meriendas, lo común de Nochevieja y las comidas del 1 y del 2. Cada bloque lleva sus ingredientes por persona; la web multiplica por las personas y junta todo en la lista de la compra.</p>
+    <p class="permnote pn-comidas">Los menús los preparan los de comidas. Todos podéis marcar lo que ya está comprado y quién lo compra.</p>
+    <div class="menus" id="menus"></div>
+    <article class="resumen compra" id="compraBox">
+      <div class="rhead"><h3 class="rtitle">Lista de la compra</h3><div class="rtotal" id="buyCount"></div></div>
+      <p class="rfoot" style="margin-top:6px">Suma de todos los bloques que entran en la lista. Las cantidades están redondeadas hacia arriba.</p>
+      <div id="buyList"></div>
+      <div class="actions"><button class="btn primary" id="buyCopy" type="button">Copiar lista</button><button class="btn" id="buyHide" type="button">Ocultar lo comprado</button></div>
+    </article>
+  </section>
+</div></main>
+
+<!-- MONEY -->
+<main id="v-money" class="view page band" hidden><div class="wrap">
+  <h2 class="t">Money</h2>
+  <div class="subtabs" role="tablist">
+    <button type="button" role="tab" class="st" id="st-casa" data-p="p-casa" aria-selected="true">La casa</button>
+    <button type="button" role="tab" class="st" id="st-gastos" data-p="p-gastos" aria-selected="false">Gastos de fiesta</button>
+    <button type="button" role="tab" class="st" id="st-cuentas" data-p="p-cuentas" aria-selected="false">Cuentas claras</button>
+    <button type="button" role="tab" class="st" id="st-total" data-p="p-total" aria-selected="false">Resumen Total</button>
+  </div>
+
+  <!-- LA CASA -->
+  <p class="permnote pn-money">Solo los administradores de cada familia pueden cambiar el dinero. Si has comprado algo, pásale el ticket al administrador de tu familia.</p>
+  <section id="p-casa">
+    <!-- resumen -->
+    <article class="resumen">
+      <div class="rhead">
+        <h3 class="rtitle">Resumen Gastos casa</h3>
+        <div class="rtotal" id="rTotal"></div>
+      </div>
+      <div class="rmeta" id="rMeta"></div>
+      <ol class="rlist" id="rList"></ol>
+      <p class="rfoot">El abuelo no paga. Todos cuentan igual, sea cual sea la edad.</p>
+      <button class="btn primary" id="cCopy" type="button">Copiar resumen</button>
+    </article>
+
+    <!-- edición -->
+    <h3 class="edit-h">Editar reparto</h3>
+    <p class="lead">Si cambia algo, ajústalo aquí y el resumen de arriba se recalcula solo.</p>
+    <div class="box editt">
+      <label for="cTotal">Total de la casa (€)</label>
+      <input id="cTotal" type="number" inputmode="decimal" min="0" step="10">
+    </div>
+    <div class="fams" id="cFams"></div>
+    <div class="actions">
+      <button class="btn" id="cAdd" type="button">Añadir familia</button>
+      <button class="btn" id="cReset" type="button">Restablecer datos</button>
+    </div>
+  </section>
+
+  <!-- GASTOS DE FIESTA -->
+  <section id="p-gastos" hidden>
+    <p class="lead">Todo lo que no es la casa: compras para las comidas, bebida, uvas, cotillón… Apunta quién lo ha pagado y se tendrá en cuenta en Cuentas claras.</p>
+    <p class="howto"><b>¿Cómo se reparten?</b> El total de los Gastos de fiesta se divide entre todos los asistentes (menos el abuelo, que no paga) y cada familia paga su parte según cuántas personas son.</p>
+    <form class="box gform" id="gForm">
+      <div><label for="gC">Concepto</label><input id="gC" required placeholder="Compra Mercadona"></div>
+      <div><label for="gI">Importe (€)</label><input id="gI" type="number" inputmode="decimal" step="0.01" min="0" required></div>
+      <div><label for="gP">Pagado por</label><select id="gP"></select></div>
+      <button class="btn primary" type="submit">Añadir gasto</button>
+    </form>
+    <div class="box" style="margin-top:18px">
+      <table class="stack"><thead><tr><th>Concepto</th><th>Pagado por</th><th class="n">Importe</th><th></th></tr></thead>
+        <tbody id="gRows"></tbody><tfoot id="gFoot"></tfoot></table>
+      <p class="note" id="gEmpty">Todavía no hay gastos apuntados.</p>
+    </div>
+    <div class="box recu">
+      <h3>🛒 Que no se nos olvide</h3>
+      <p class="note" style="margin-top:0">Cosas que se suelen olvidar. Se marcan con ✓ solas cuando aparece un gasto con ese nombre.</p>
+      <div class="rgrid" id="gRecu"></div>
+    </div>
+  </section>
+  <!-- RESUMEN TOTAL -->
+  <section id="p-total" hidden>
+    <article class="resumen">
+      <div class="rhead">
+        <h3 class="rtitle">Resumen Total</h3>
+        <div class="rtotal" id="tTotal"></div>
+      </div>
+      <div class="rmeta" id="tMeta"></div>
+      <div class="scroll"><table class="ttab">
+        <thead><tr><th>Familia</th><th class="n">Casa</th><th class="n">Gastos de fiesta</th><th class="n">Total</th></tr></thead>
+        <tbody id="tRows"></tbody><tfoot id="tFoot"></tfoot>
+      </table></div>
+      <p class="rfoot"><b>Casa:</b> según personas y noches de cada familia. <b>Gastos de fiesta:</b> el total se divide entre todos los asistentes y cada familia paga por cada uno de sus miembros. El abuelo no paga.</p>
+      <button class="btn primary" id="tCopy" type="button">Copiar resumen total</button>
+    </article>
+  </section>
+
+  <!-- CUENTAS CLARAS -->
+  <section id="p-cuentas" hidden>
+    <p class="howto"><b>¿Cómo funciona?</b> Aquí solo cuentan los Gastos de fiesta (compras, comidas, bebida…), no la casa. A cada familia le toca su parte según cuántas personas son, y se le resta lo que ya ha adelantado en compras. Si le sale positivo, debe dinero; si sale negativo, se le devuelve. Abajo tienes las transferencias justas para cuadrar todo con el menor número de ingresos.</p>
+    <article class="resumen">
+      <div class="rhead"><h3 class="rtitle">¿Quién paga a quién?</h3></div>
+      <div class="xprog" id="xProg"></div>
+      <ol class="xfer" id="xList"></ol>
+      <p class="rfoot" id="xNote"></p>
+      <button class="btn primary" id="xCopy" type="button">Copiar transferencias</button>
+    </article>
+    <h3 class="edit-h">Saldo de cada familia</h3>
+    <div class="box"><div class="scroll"><table class="btab">
+      <thead><tr><th>Familia</th><th class="n">Le toca (fiesta)</th><th class="n">Ya ha pagado</th><th class="n">Saldo</th></tr></thead>
+      <tbody id="bRows"></tbody></table></div>
+      <p class="note">Lo que "ya ha pagado" sale de quién pagó cada compra en Gastos de fiesta.</p>
+    </div>
+  </section>
+
+  <p class="note" id="syncNote"></p>
+</div></main>
+
+<footer>Familia Meseguer · Nochevieja 2026</footer>
+</div>
+
+<script>
+window.FAMREADY.then(()=>{
+const CASA = 2000;
+const FD = window.FAMDATA || {};
+const FAM = Array.isArray(FD.fam) ? FD.fam : [];
+const PERSONS = FAM.flatMap((f,fi)=>f.m.map(n=>({n,fi})));
+const famOf = n => { const p = PERSONS.find(x=>x.n===n); return p ? p.fi : -1; };
+// ===== ACCESOS (opción sencilla: una contraseña por nivel) =====
+const ROLES = {
+  admin:  {pwh:"f928b45d7366d811a584ba2c8004cfe7a367ea034120168875b459d5119b5eb7",    n:"Administrador", can:["money","pagado","camas","comidas","plan","deco","log","turnos"]},
+  cocina: {pwh:"d4589d438d1184c7400a6fbec2ba056adc474df8afc8bc930fa07f625dccc2cf", n:"Comidas",       can:["comidas","plan","deco"]},
+  familia:{pwh:"7530000ce506d37fa2caa035af0363a65a956c7ceceb29002dd14d6894ea8c7f", n:"Familia",       can:["plan","deco"]}
+};
+let ME = null; // {n: nombre, r: rol}
+const can = what => !!(ME && ROLES[ME.r] && ROLES[ME.r].can.includes(what));
+const MEALS = [
+  {w:"31 dic · tarde", t:"Llegada y merienda", d:"Por definir", ideas:["Nocilla","Pan de sándwich","Bizcochitos","Croissants","Zumos y batidos","Fruta"]},
+  {w:"31 dic · noche", t:"Cena de Nochevieja y uvas", d:"Por definir", note:"Una o dos cosas por familia:", ideas:["Gambas / langostinos cocidos","Rollitos de salmón ahumado","Jamón y embutido ibérico","Tabla de quesos","Canapés y tostas","Ensaladilla rusa","Pastel de cabracho","Dátiles con bacon","Croquetas caseras","Turrones y polvorones","Tarta o postre casero","Uvas (12 por persona, unos 3 kg)","Cava y sidra para el brindis"]},
+  {w:"1 ene · mañana", t:"Desayuno", d:"Por definir", ideas:["Bollería","Tomate rallado en bote","Pan para tostar","Aceite de oliva","Jamón serrano y york","Cápsulas Dolce Gusto / café molido","Leche y Cola Cao","Zumos","Galletas","Mantequilla y mermelada"]},
+  {w:"1 ene · mediodía", t:"Comida de Año Nuevo", d:"Por definir", note:"¿Qué hacemos?", ideas:["Arroz en paella hecho a la leña en la casa (hay paellera y quemador)","Asado en el horno de leña del pueblo (preguntar al casero)"]},
+  {w:"1 ene · noche", t:"Cena", d:"Por definir", ideas:["Aprovechar lo que sobre de Nochevieja","Pizzas al horno","Barbacoa","Tortillas y sándwiches"]},
+  {w:"2 ene · mañana", t:"Desayuno", d:"Por definir", ideas:["Bollería","Tostadas con tomate","Café y Cola Cao"]},
+  {w:"2 ene · mediodía", t:"Comida de despedida y recogida", d:"Por definir", ideas:["Barbacoa","Gazpacho o ensaladas","Terminar lo que quede"]}
+];
+const eur = v => v.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
+const store = {get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
+
+// nieve en el candado
+const sn = document.getElementById("snow1");
+sn.innerHTML = Array.from({length:60},(_,i)=>{const x=Math.random()*100,r=1+Math.random()*2.5,d=6+Math.random()*10,dl=-Math.random()*16;
+  return `<circle class="flake" cx="${x}%" cy="0" r="${r}" fill="#fff" opacity="${.4+Math.random()*.5}" style="animation-duration:${d}s;animation-delay:${dl}s"/>`}).join("");
+document.getElementById("stars").innerHTML = Array.from({length:70},()=>`<circle cx="${Math.random()*1200}" cy="${Math.random()*240}" r="${Math.random()*1.6+.3}" opacity="${.3+Math.random()*.7}"/>`).join("");
+
+// datos
+const people = f => f.a + f.k;
+const totP = FAM.reduce((s,f)=>s+people(f),0);
+const totPN = FAM.reduce((s,f)=>s+people(f)*f.nt,0);
+const ppn = CASA / totPN;
+document.getElementById("facts").innerHTML =
+  `<span><b>${FAM.length - 1}</b> familias + el abuelo</span><span><b>${totP}</b> personas</span><span><b>2</b> noches</span>`;
+document.getElementById("famRows").innerHTML = FAM.map(f=>`<tr><td><b>${f.n}</b></td><td>${f.m.join(", ")}</td><td class="n">${f.a}</td><td class="n">${f.k}</td><td class="n">${people(f)}</td></tr>`).join("");
+const tA = FAM.reduce((s,f)=>s+f.a,0), tK = FAM.reduce((s,f)=>s+f.k,0);
+document.getElementById("famFoot").innerHTML = `<tr><td>Total</td><td></td><td class="n">${tA}</td><td class="n">${tK}</td><td class="n">${totP}</td></tr>`;
+// ===== MONEY · LA CASA =====
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const strip = (k,v) => (typeof k==="string" && k[0]==="_") ? undefined : v;
+const ls = {get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
+  set:(k,v)=>{const j=JSON.stringify(v,strip); try{localStorage.setItem(k,j)}catch(e){} sync.push(k,j);}};
+// ===== DATOS COMPARTIDOS =====
+// Cada bloque (casa, gastos, comidas…) es un documento "shared/<clave>" con {v: datos}.
+const sync = {db:null, canWrite:false, remote:{}, ready:{}, pend:{}, busy:{}, apply:{}, lastAct:0, prev:{}, label:{},
+  PERM:{"nv26-casa-v2":"money","nv26-gastos-v1":"money","nv26-pagados-v1":"pagado","nv26-camas-v1":"camas","nv26-plan-v1":"plan","nv26-comidas-v1":"comidas","nv26-deco-v1":"deco","nv26-turnos-v1":"turnos","nv26-menu-v2":"comidas","nv26-compra-v1":"plan","nv26-chefs-v1":"comidas"},
+  push(k,j){
+    if(!this.db || !this.canWrite || !this.ready[k] || this.remote[k]===j) return;
+    if(!ME || !can(this.PERM[k])) return;            // tu nivel no permite cambiar este apartado
+    if(Date.now()-this.lastAct > 3000) return;        // solo se escribe tras una acción de alguien
+    const base = this.remote[k] ?? defJ(k);            // si aún no hay nada guardado, se parte de lo de inicio
+    if(this.remote[k]===undefined && j===base) return; // no se guarda lo de inicio sin que nadie lo cambie
+    if(!(k in this.prev)) this.prev[k] = base;          // estado antes de esta tanda de cambios
+    this.remote[k]=j; this.pend[k]=j; clearTimeout(this["t"+k]); this["t"+k]=setTimeout(()=>this.flush(k),700);
+  },
+  async flush(k){
+    if(this.busy[k]) return; this.busy[k]=true;
+    while(this.pend[k]!==undefined){ const j=this.pend[k]; delete this.pend[k];
+      try{
+        await this.db.doc("shared/"+k).set({j});
+        const prev = this.prev[k]; delete this.prev[k];
+        const s = this.label[k] || summarize(k, prev, j) || ("Pequeños cambios en " + (SECT[k]||k)); delete this.label[k];
+        this.db.collection("log").add({t:Date.now(), who:ME?ME.n:"?", r:ME?ME.r:"", k, s, prev, next:j}).catch(()=>{});
+      }
+      catch(e){ const c = e && e.code;
+        if(c==="invalid_argument"||c==="permission-denied"){ this.canWrite=false; setMode("ro"); }
+        else if(c==="unavailable"){ await new Promise(r=>setTimeout(r,800+Math.random()*800)); this.pend[k]=this.pend[k]??j; }
+        else if(c==="quota_exceeded"||c==="resource-exhausted"){ setMode("full"); } }
+    }
+    this.busy[k]=false;
+  }
+};
+// valores de inicio de cada apartado (para comparar el primer cambio)
+function defJ(k){ try{ const v = {"nv26-casa-v2":()=>defCasa(),"nv26-gastos-v1":()=>[],"nv26-pagados-v1":()=>({}),"nv26-camas-v1":()=>defCamas(),
+  "nv26-plan-v1":()=>defPlan(),"nv26-comidas-v1":()=>MEALS.map(()=>[]),"nv26-deco-v1":()=>[],"nv26-turnos-v1":()=>defTurnos(),"nv26-menu-v2":()=>defMenu(),"nv26-compra-v1":()=>({}),"nv26-chefs-v1":()=>defChefs()}[k]; return v ? JSON.stringify(v(),strip) : null; }catch(e){ return null; } }
+// ===== REGISTRO DE CAMBIOS: describe en una frase qué ha cambiado =====
+const SECT = {"nv26-casa-v2":"La casa","nv26-gastos-v1":"Gastos de fiesta","nv26-pagados-v1":"Pagos","nv26-camas-v1":"Camas","nv26-plan-v1":"Planificación","nv26-comidas-v1":"Comidas","nv26-deco-v1":"Decoración","nv26-turnos-v1":"Turnos","nv26-menu-v2":"Menú","nv26-compra-v1":"Compra","nv26-chefs-v1":"Chefs"};
+function summarize(k, pj, nj){
+  let P, N; try{ P = pj ? JSON.parse(pj) : null; N = JSON.parse(nj); }catch(e){ return "Cambios en "+(SECT[k]||k); }
+  const out = [], J = x => JSON.stringify(x);
+  const listDiff = (a, b, fmt) => { a = a||[]; b = b||[]; const A = a.map(J), B = b.map(J);
+    const add = b.filter((x,i)=>!A.includes(B[i])), del = a.filter((x,i)=>!B.includes(A[i]));
+    if (add.length===1 && del.length===1) out.push(`cambia ${fmt(del[0])} → ${fmt(add[0])}`);
+    else { add.forEach(x=>out.push("añade "+fmt(x))); del.forEach(x=>out.push("quita "+fmt(x))); } };
+  if (k==="nv26-gastos-v1") listDiff(P, N, g=>`«${g.c}» ${eur(+g.i||0)} (${g.p})`);
+  else if (k==="nv26-plan-v1") listDiff(P, N, x=>`«${x.t}» ${x.s}–${x.e}`);
+  else if (k==="nv26-deco-v1") listDiff(P, N, x=>`cartel «${(x.title||x.desc||"").slice(0,40)}»`);
+  else if (k==="nv26-comidas-v1") (N||[]).forEach((items,i)=>{ const meal = MEALS[i] ? MEALS[i].t : "comida";
+      listDiff((P||[])[i], items, x=>`«${x.c}»${x.f?` (${x.f})`:""} en ${meal}`); });
+  else if (k==="nv26-camas-v1") ROOMS.forEach(r=>{ const a = ((P||{})[r.id]||[]).filter(Boolean), b = ((N||{})[r.id]||[]).filter(Boolean);
+      b.filter(x=>!a.includes(x)).forEach(x=>out.push(`pone a ${x} en ${r.n}`)); a.filter(x=>!b.includes(x)).forEach(x=>out.push(`quita a ${x} de ${r.n}`));
+      if (a.length===b.length && a.every(x=>b.includes(x)) && J((P||{})[r.id]||[])!==J((N||{})[r.id]||[])) out.push(`cambia el orden de las plazas en ${r.n}`); });
+  else if (k==="nv26-pagados-v1"){ const a = Object.keys(P||{}), b = Object.keys(N||{}); const nice = x=>x.replace("|"," · ").replace(/· (\d+)$/,(m,c)=>"· "+eur(c/100));
+      b.filter(x=>!a.includes(x)).forEach(x=>out.push("marca pagado "+nice(x))); a.filter(x=>!b.includes(x)).forEach(x=>out.push("desmarca pagado "+nice(x))); }
+  else if (k==="nv26-casa-v2"){ P = P||{fams:[]};
+      if (P.total!==N.total) out.push(`total de la casa ${eur(+P.total||0)} → ${eur(+N.total||0)}`);
+      N.fams.forEach(f=>{ const o = (P.fams||[]).find(x=>x.n===f.n); if (!o){ out.push(`añade la familia ${f.n}`); return; }
+        if (o.p!==f.p) out.push(`${f.n}: ${o.p} → ${f.p} personas`);
+        if (o.d1!==f.d1) out.push(`${f.n}: ${f.d1?"sí":"no"} duerme la noche del 31`);
+        if (o.d2!==f.d2) out.push(`${f.n}: ${f.d2?"sí":"no"} duerme la noche del 1`); });
+      (P.fams||[]).filter(o=>!N.fams.some(f=>f.n===o.n)).forEach(o=>out.push(`quita la familia ${o.n}`)); }
+  if (!out.length) return "";
+  const t = out.slice(0,4).join("; ") + (out.length>4 ? ` y ${out.length-4} cambios más` : "");
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+["pointerdown","keydown","input","change","submit"].forEach(t=>document.addEventListener(t,()=>{sync.lastAct=Date.now()},true));
+const KC = "nv26-casa-v2";
+const defCasa = () => ({total:CASA, fams:FAM.filter(f=>f.n!=="Abuelo").map(f=>({n:f.n,p:f.a+f.k,d1:true,d2:true}))});
+let cs = ls.get(KC) || defCasa();
+
+function calc(){
+  const per = cs.fams.map(f=>{const w=f.p, nights=(f.d1?1:0)+(f.d2?1:0); return {w,nights,u:w*nights}});
+  const U = per.reduce((s,p)=>s+p.u,0), rate = U ? cs.total/U : 0;
+  // reparto en céntimos que cuadra exacto con el total
+  const raw = per.map(p=>p.u*rate*100), cents = raw.map(Math.floor);
+  let rest = Math.round(cs.total*100) - cents.reduce((a,b)=>a+b,0);
+  raw.map((r,i)=>[r-cents[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(rest>0&&per[i].u>0){cents[i]++;rest--}});
+  return {per,U,rate,pay:cents.map(c=>c/100)};
+}
+function renderCasa(){
+  const {per,U,rate,pay} = calc();
+  const P = cs.fams.reduce((s,f)=>s+f.p,0);
+  const nts = n => `${n} noche${n===1?"":"s"}`;
+  $("rTotal").textContent = eur(cs.total);
+  $("rMeta").innerHTML = `<span><b>${cs.fams.length}</b> familias</span><span><b>${P}</b> personas</span><span><b>${eur(rate)}</b> por persona y noche</span>`;
+  $("rList").innerHTML = cs.fams.map((f,i)=>`<li><span class="rn">${esc(f.n)}</span><span class="ra">${eur(pay[i])}</span><span class="rd">${f.p} persona${f.p===1?"":"s"} · ${nts(per[i].nights)}</span></li>`).join("");
+  $("cFams").innerHTML = cs.fams.map((f,i)=>`<article class="fam"><div>
+      <input class="name" id="cn${i}" data-i="${i}" value="${esc(f.n)}" aria-label="Nombre de la familia">
+      <div class="counts"><span class="cnt">Personas
+        <button type="button" data-i="${i}" data-k="p" data-d="-1" aria-label="Quitar persona">−</button><b>${f.p}</b>
+        <button type="button" data-i="${i}" data-k="p" data-d="1" aria-label="Añadir persona">+</button></span></div>
+      <div class="togs">
+        <label class="toggle ${f.d1?"on":""}"><input type="checkbox" data-i="${i}" data-n="d1" ${f.d1?"checked":""}>Noche 31</label>
+        <label class="toggle ${f.d2?"on":""}"><input type="checkbox" data-i="${i}" data-n="d2" ${f.d2?"checked":""}>Noche 1</label>
+        <button class="del" type="button" data-del="${i}">Quitar</button>
+      </div></div>
+      <div class="pay"><div class="amt">${eur(pay[i])}</div><div class="meta">${nts(per[i].nights)}</div></div>
+    </article>`).join("");
+  cs._share = `🎄 Resumen Gastos casa · Nochevieja 2026\nTotal ${eur(cs.total)} · ${eur(rate)} por persona y noche\n\n` +
+    cs.fams.map((f,i)=>`${f.n}: ${eur(pay[i])} (${f.p} pers., ${nts(per[i].nights)})`).join("\n");
+  ls.set(KC, cs);
+  renderPayers();
+  if (typeof menuReady!=="undefined" && menuReady) renderMenu();
+  renderTotal();
+}
+$("cFams").addEventListener("click", e=>{
+  const t = e.target;
+  if (t.dataset.k){const f=cs.fams[t.dataset.i]; f[t.dataset.k]=Math.max(0,f[t.dataset.k]+ +t.dataset.d); renderCasa();}
+  else if (t.dataset.del!==undefined){cs.fams.splice(+t.dataset.del,1); renderCasa();}
+});
+$("cFams").addEventListener("change", e=>{
+  const t = e.target;
+  if (t.dataset.n){cs.fams[t.dataset.i][t.dataset.n]=t.checked; renderCasa();}
+  else if (t.classList.contains("name")){cs.fams[t.dataset.i].n=t.value||"Familia"; renderCasa();}
+});
+$("cTotal").value = cs.total;
+$("cTotal").addEventListener("input", e=>{cs.total=Math.max(0,+e.target.value||0); renderCasa()});
+$("cAdd").addEventListener("click", ()=>{cs.fams.push({n:"Familia "+(cs.fams.length+1),p:2,d1:true,d2:true}); renderCasa()});
+$("cReset").addEventListener("click", ()=>{cs=defCasa(); $("cTotal").value=cs.total; renderCasa()});
+$("cCopy").addEventListener("click", ()=>{const b=$("cCopy");
+  navigator.clipboard.writeText(cs._share).then(()=>{b.textContent="Copiado";setTimeout(()=>b.textContent="Copiar resumen",1500)})
+  .catch(()=>{const r=document.createRange();r.selectNodeContents($("rList"));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Texto seleccionado"})});
+
+// ===== MONEY · GASTOS DE FIESTA =====
+const KG = "nv26-gastos-v1";
+let gs = ls.get(KG) || [];
+function renderPayers(){
+  const cur = $("gP").value;
+  $("gP").innerHTML = cs.fams.map(f=>`<option>${esc(f.n)}</option>`).join("");
+  const mine = ME && famOf(ME.n)>=0 ? FAM[famOf(ME.n)].n : "";
+  if (cur && $("gP").dataset.touched) $("gP").value = cur; else if (mine && cs.fams.some(f=>f.n===mine)) $("gP").value = mine; else if (cur) $("gP").value = cur;
+}
+const RECU = [
+  ["Mesa",["Platos de plástico","Vasos","Cubiertos","Servilletas","Manteles de papel","Bandejas desechables"]],
+  ["Nochevieja",["Uvas","Cava","Sidra","Cotillón","Gorros y matasuegras","Decoración","Velas"]],
+  ["Bebida",["Agua","Refrescos","Cerveza","Vino","Hielo","Zumos"]],
+  ["Chimenea y barbacoa",["Pastillas de encender","Mechero / cerillas","Carbón"]],
+  ["Limpieza",["Bolsas de basura","Papel de cocina","Papel higiénico","Fairy y estropajos","Papel de aluminio / film"]],
+  ["Desayunos",["Café (cápsulas Dolce Gusto)","Leche","Azúcar","Sal y aceite"]],
+  ["Otros",["Juegos de mesa","Pilas","Alargadores","Bolsas de hielo / neveras portátiles"]]
+];
+const nrm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function renderRecu(){
+  const t = gs.map(g=>nrm(g.c)).join(" | ");
+  const hit = x => nrm(x).split(/[\s/()]+/).filter(w=>w.length>3 && !["para","plastico","papel","cocina"].includes(w)).some(w=>t.includes(w.replace(/s$/,"")));
+  $("gRecu").innerHTML = RECU.map(([g,items])=>`<div><b>${g}</b><ul>${items.map(x=>`<li class="${hit(x)?"done":""}">${esc(x)}</li>`).join("")}</ul></div>`).join("");
+}
+function renderGastos(){
+  $("gRows").innerHTML = gs.map((g,i)=>`<tr><td>${esc(g.c)}</td><td>${esc(g.p)}</td><td class="n"><b>${eur(g.i)}</b></td><td class="n"><button type="button" class="x" data-g="${i}">Quitar</button></td></tr>`).join("");
+  $("gFoot").innerHTML = gs.length ? `<tr><td>Total</td><td></td><td class="n">${eur(gs.reduce((s,g)=>s+g.i,0))}</td><td></td></tr>` : "";
+  $("gEmpty").hidden = gs.length > 0;
+  ls.set(KG, gs);
+  renderRecu();
+  renderTotal();
+}
+$("gP").addEventListener("change", ()=>{ $("gP").dataset.touched = "1"; });
+$("gForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const i = +$("gI").value; if (!$("gC").value.trim() || !(i>0)) return;
+  gs.push({c:$("gC").value.trim(), i, p:$("gP").value, by: ME ? ME.n : ""}); $("gC").value=""; $("gI").value=""; renderGastos(); $("gC").focus();
+});
+$("gRows").addEventListener("click", e=>{ if (e.target.dataset.g!==undefined){gs.splice(+e.target.dataset.g,1); renderGastos();} });
+
+// ===== MONEY · RESUMEN TOTAL =====
+function split(total, ws){ // reparte en céntimos cuadrando exacto
+  const W = ws.reduce((a,b)=>a+b,0); if(!W) return ws.map(()=>0);
+  const raw = ws.map(w=>w*total*100/W), c = raw.map(Math.floor);
+  let rest = Math.round(total*100) - c.reduce((a,b)=>a+b,0);
+  raw.map((r,i)=>[r-c[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(rest>0&&ws[i]>0){c[i]++;rest--}});
+  return c.map(x=>x/100);
+}
+function renderTotal(){
+  const casa = calc().pay;
+  const G = gs.reduce((s,g)=>s+g.i,0);
+  const P = cs.fams.reduce((s,f)=>s+f.p,0);
+  const fiesta = split(G, cs.fams.map(f=>f.p));
+  const tot = cs.fams.map((f,i)=>casa[i]+fiesta[i]);
+  const sumC = casa.reduce((a,b)=>a+b,0), sumT = sumC + G;
+  $("tTotal").textContent = eur(sumT);
+  $("tMeta").innerHTML = `<span>Casa <b>${eur(sumC)}</b></span><span>Gastos de fiesta <b>${eur(G)}</b></span><span><b>${P ? eur(G/P) : eur(0)}</b> de fiesta por persona</span>`;
+  $("tRows").innerHTML = cs.fams.map((f,i)=>`<tr><td><b>${esc(f.n)}</b><div style="font-size:13px;color:#cfe0d6">${f.p} persona${f.p===1?"":"s"}</div></td><td class="n">${eur(casa[i])}</td><td class="n">${eur(fiesta[i])}</td><td class="n">${eur(tot[i])}</td></tr>`).join("");
+  $("tFoot").innerHTML = `<tr><td>Total</td><td class="n">${eur(sumC)}</td><td class="n">${eur(G)}</td><td class="n">${eur(sumT)}</td></tr>`;
+  cs._tshare = `🎆 Resumen Total · Nochevieja 2026\nCasa ${eur(sumC)} + Gastos de fiesta ${eur(G)} = ${eur(sumT)}\n\n` +
+    cs.fams.map((f,i)=>`${f.n}: ${eur(casa[i])} casa + ${eur(fiesta[i])} fiesta = ${eur(tot[i])}`).join("\n") +
+    `\n\nCasa: según personas y noches. Fiesta: a partes iguales por persona. El abuelo no paga.`;
+  renderCuentas(fiesta);
+}
+
+// ===== MONEY · CUENTAS CLARAS =====
+const KX = "nv26-pagados-v1";
+let done = ls.get(KX) || {};
+const xk = x => `${x.from}→${x.to}|${x.v}`; // si cambia el importe, el pago vuelve a pendiente
+let lastTot = null;
+function renderCuentas(fiesta){
+  lastTot = fiesta;
+  const c = x => Math.round(x*100);
+  const paid = cs.fams.map(f=>gs.filter(g=>g.p===f.n).reduce((s,g)=>s+c(g.i),0));
+  const owe = fiesta.map(c);
+  const bal = owe.map((o,i)=>o-paid[i]); // >0 debe, <0 le deben
+  $("bRows").innerHTML = cs.fams.map((f,i)=>`<tr><td><b>${esc(f.n)}</b></td><td class="n">${eur(owe[i]/100)}</td><td class="n">${eur(paid[i]/100)}</td>
+    <td class="n ${bal[i]>0?"pos":bal[i]<0?"neg":""}">${bal[i]>0?"Debe "+eur(bal[i]/100):bal[i]<0?"Recibe "+eur(-bal[i]/100):"En paz"}</td></tr>`).join("");
+  const cred = cs.fams.map((f,i)=>({n:f.n,v:-bal[i]})).filter(x=>x.v>0);
+  const debt = cs.fams.map((f,i)=>({n:f.n,v:bal[i]})).filter(x=>x.v>0);
+  cred.sort((a,b)=>b.v-a.v); debt.sort((a,b)=>b.v-a.v);
+  const xs = [];
+  let i=0,j=0;
+  while(i<debt.length && j<cred.length){
+    const m = Math.min(debt[i].v, cred[j].v);
+    if (m>0) xs.push({from:debt[i].n, to:cred[j].n, v:m});
+    debt[i].v-=m; cred[j].v-=m;
+    if (!debt[i].v) i++; if (!cred[j].v) j++;
+  }
+  $("xList").innerHTML = xs.length ? xs.map(x=>`<li class="${done[xk(x)]?"done":""}"><span class="who">${esc(x.from)}</span><span class="arr" aria-hidden="true">→</span><span class="who to">${esc(x.to)}</span><span class="amt">${eur(x.v/100)}</span>
+      <label class="paid"><input type="checkbox" data-x="${esc(xk(x))}" ${done[xk(x)]?"checked":""}><span>${done[xk(x)]?"✓ Pagado":"Marcar pagado"}</span></label></li>`).join("")
+    : `<li class="empty">No hay nada pendiente: todas las cuentas cuadran.</li>`;
+  const nd = xs.filter(x=>done[xk(x)]).length;
+  $("xProg").innerHTML = xs.length ? (nd===xs.length ? `<b>🎉 ¡Todo pagado!</b> Las cuentas de la fiesta están cerradas.` : `<b>${nd} de ${xs.length}</b> pagos hechos`) : "";
+  $("xNote").textContent = `Solo Gastos de fiesta (${eur(gs.reduce((s,g)=>s+g.i,0))} en total). La casa se paga aparte.`;
+  cs._xshare = `💸 ¿Quién paga a quién? · Gastos de fiesta · Nochevieja 2026\n\n` + (xs.length ? xs.map(x=>`${done[xk(x)]?"✅":"⬜"} ${x.from} → ${x.to}: ${eur(x.v/100)}`).join("\n") : "Todo cuadrado.");
+}
+$("xList").addEventListener("change", e=>{ const k=e.target.dataset.x; if(k===undefined) return;
+  if (e.target.checked) done[k]=true; else delete done[k]; ls.set(KX, done); renderCuentas(lastTot); });
+$("xCopy").addEventListener("click", ()=>{const b=$("xCopy");
+  navigator.clipboard.writeText(cs._xshare).then(()=>{b.textContent="Copiado";setTimeout(()=>b.textContent="Copiar transferencias",1500)})
+  .catch(()=>{const r=document.createRange();r.selectNodeContents($("xList"));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Texto seleccionado"})});
+$("tCopy").addEventListener("click", ()=>{const b=$("tCopy");
+  navigator.clipboard.writeText(cs._tshare).then(()=>{b.textContent="Copiado";setTimeout(()=>b.textContent="Copiar resumen total",1500)})
+  .catch(()=>{const r=document.createRange();r.selectNodeContents($("tRows"));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Texto seleccionado"})});
+
+// ===== ORGANIZACIÓN · HABITACIONES =====
+// ===== PLANO CON UN HUECO POR CAMA =====
+// Cada cama es un hueco con el nombre de quien duerme ahí.
+const ROOMS = [
+ {id:"h1",f:"pb",n:"Hab. 1",d:"matrimonio + 2 supletorias · baño propio",beds:["Matrimonio","Matrimonio","Supletoria 1","Supletoria 2"]},
+ {id:"h2",f:"pb",n:"Hab. 2",d:"matrimonio",beds:["Matrimonio","Matrimonio"]},
+ {id:"h3",f:"pb",n:"Hab. 3",d:"5 literas",beds:[1,2,3,4,5].flatMap(i=>[`Litera ${i} · arriba`,`Litera ${i} · abajo`])},
+ {id:"h4",f:"pb",n:"Hab. 4",d:"matrimonio",beds:["Matrimonio","Matrimonio"]},
+ {id:"h5",f:"pb",n:"Hab. 5",d:"matrimonio",beds:["Matrimonio","Matrimonio"]},
+ {id:"s1",f:"sf",n:"Sofá cama 1",d:"salón PB",beds:["Sofá cama"]},
+ {id:"s2",f:"sf",n:"Sofá cama 2",d:"salón PB",beds:["Sofá cama"]},
+ {id:"s3",f:"sf",n:"Sofá cama 3",d:"salón PB",beds:["Sofá cama"]},
+ {id:"s4",f:"sf",n:"Sofá cama 4",d:"salón PB",beds:["Sofá cama"]},
+ {id:"b",f:"p1",n:"Hab. 7",d:"doble",beds:["Cama doble","Cama doble"]},
+ {id:"d",f:"p1",n:"Hab. 8",d:"doble · baño propio (B4)",beds:["Cama doble","Cama doble"]},
+ {id:"c",f:"p1",n:"Hab. 9",d:"doble",beds:["Cama doble","Cama doble"]}
+].map(r=>({...r,p:r.beds.length}));
+const FCOL = ["--f1","--f2","--f3","--f4","--f5","--f6","--f7","--f8"];
+(function drawPlans(){
+  const chipH = 30;
+  let S = "";
+  const rm = (cls,x,y,w,h,lbl,subs=[]) => { S += `<rect class="rm ${cls}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+    if (lbl) S += `<text class="lbl" x="${x+12}" y="${y+26}">${lbl}</text>`; subs.forEach((s,i)=>S += `<text class="sub" x="${x+12}" y="${y+45+i*16}">${s}</text>`); };
+  const chip = (r,s,x,y,w) => S += `<g class="chip" data-r="${r}" data-s="${s}" tabindex="-1"><rect x="${x}" y="${y}" width="${w}" height="${chipH}" rx="7"/><text x="${x+w/2}" y="${y+20}" text-anchor="middle"></text><title></title></g>`;
+  const bed = (r,s0,x,y,w,title) => { // cama de 2: marco con cabecero y dos huecos
+    S += `<rect class="bedframe" x="${x}" y="${y}" width="${w}" height="${2*chipH+26}" rx="8"/><rect class="headb" x="${x}" y="${y}" width="${w}" height="10" rx="4"/>`;
+    if (title) S += `<text class="sub" x="${x+w/2}" y="${y-6}" text-anchor="middle">${title}</text>`;
+    chip(r,s0,x+8,y+16,w-16); chip(r,s0+1,x+8,y+18+chipH,w-16); };
+  const single = (r,s,x,y,w,title) => { S += `<text class="sub" x="${x}" y="${y-6}">${title}</text>`; chip(r,s,x,y,w); };
+  const door = (x1,y1,x2,y2) => S += `<path class="door" d="M${x1} ${y1} L${x2} ${y2}"/>`;
+  const compass = (x,y,flip) => S += `<g class="compass" transform="translate(${x},${y})"><path d="M-30 0 h60 M0 -14 v28 ${flip?"M30 0 l-8 -5 M30 0 l-8 5":"M-30 0 l8 -5 M-30 0 l8 5"}"/><text x="-50" y="6">${flip?"S":"N"}</text><text x="36" y="6">${flip?"N":"S"}</text></g>`;
+  // ---- planta baja (norte a la izquierda, como el croquis)
+  rm("hall",40,330,900,50); S += `<text class="sub" x="440" y="361">PASILLO</text>`;
+  rm("",40,40,200,290,"Hab. 1",["matrimonio + 2 supletorias","baño propio (B1)"]); bed("h1",0,52,112,176,""); single("h1",2,52,240,176,"Supletoria 1"); single("h1",3,52,290,176,"Supletoria 2");
+  [["h2",240],["h4",410],["h5",580]].forEach(([id,x])=>{ rm("",x,40,170,290,ROOMS.find(r=>r.id===id).n,["matrimonio"]); bed(id,0,x+10,150,150,"cama de matrimonio"); });
+  rm("hall",750,40,190,290); S += `<g class="furn"><path d="M770 80 h140 v90 h-140 z"/><path d="M790 80v90M810 80v90M830 80v90M850 80v90M870 80v90M890 80v90"/></g><text class="lbl" x="770" y="210">Escalera</text><text class="sub" x="770" y="228">sube a planta primera</text>`;
+  rm("wet",40,380,110,420,"Baño 1",["de la Hab. 1","bañera"]);
+  rm("",150,380,360,420,"Hab. 3",["5 literas · 10 plazas"]);
+  [[162,462],[336,462],[162,572],[336,572],[162,682]].forEach(([x,y],i)=>bed("h3",i*2,x,y,162,`Litera ${i+1} · arriba / abajo`));
+  rm("wet",510,380,110,420,"Baño 2"); rm("wet",620,380,110,420,"Baño 3");
+  rm("cook",730,380,150,420,"Cocina",["cocina completa"]); S += `<path class="furn" d="M865 420 v120 h-120"/>`;
+  rm("hall",880,380,60,420);
+  rm("",940,40,220,760,"Salón-comedor",["mesa grande · 4 sofás cama"]); door(940,335,940,375);
+  S += `<rect class="furn" x="990" y="100" width="120" height="34"/><text class="sub" x="1050" y="122" text-anchor="middle">mesa</text>`;
+  [0,1,2,3].forEach(i=>{ const y = 178+i*78; S += `<rect class="bedframe" x="952" y="${y-22}" width="196" height="64" rx="8"/>`; single("s"+(i+1),0,962,y,176,`Sofá cama ${i+1}`); });
+  S += `<path class="furn" d="M1000 780 l20 -45 h60 l20 45"/><text class="sub" x="1050" y="725" text-anchor="middle">chimenea</text>`;
+  compass(1090,830);
+  $("pl-pb").innerHTML = `<svg viewBox="0 0 1200 850" role="img" aria-label="Plano planta baja">${S}</svg>`;
+  // ---- planta primera (norte a la derecha)
+  S = "";
+  rm("",40,40,380,540); rm("cook",200,40,220,70,"Cocina americana");
+  S += `<text class="lbl" x="60" y="160">Salón abuhardillado</text><text class="sub" x="60" y="179">sofás · estufa · mesa</text><text class="sub" x="60" y="196">ventanales hacia la piscina</text>`;
+  S += `<g class="furn"><path d="M60 420 h200 v70 h-200 z"/><path d="M85 420v70M110 420v70M135 420v70M160 420v70M185 420v70M210 420v70M235 420v70"/></g><text class="lbl" x="60" y="520">Escalera</text><text class="sub" x="60" y="538">baja a planta baja</text>`;
+  rm("hall",420,260,600,50); S += `<text class="sub" x="640" y="291">PASILLO</text>`; door(420,265,420,305);
+  rm("",420,40,200,220,"Hab. 7",["doble"]); bed("b",0,432,110,176,"");
+  rm("wet",620,40,160,220,"Baño 5",["ducha"]);
+  rm("",780,40,240,220,"Hab. 9",["doble"]); bed("c",0,792,110,216,"");
+  rm("hall",420,310,200,230,"Hab. 6",["sin radiador · no se usa"]); S += `<rect class="furn" x="470" y="400" width="100" height="90"/>`;
+  rm("",620,310,400,230,"Hab. 8",["doble · baño propio"]); bed("d",0,632,390,220,"");
+  rm("wet",880,310,140,120,"Baño 4",["de la Hab. 8"]);
+  compass(960,585,true);
+  $("pl-p1").innerHTML = `<svg viewBox="0 0 1060 610" role="img" aria-label="Plano planta primera">${S}</svg>`;
+})();
+const KH = "nv26-camas-v1";
+const defCamas = () => ({h5:["Abuelo"]});
+let asg = ls.get(KH) || defCamas();
+const ini = n => n.split(" ").map(w=>w[0]).join("");
+const slots = r => { const a = Array.isArray(asg[r.id]) ? asg[r.id].slice(0,r.p) : []; while(a.length<r.p) a.push(""); return a; };
+const whereIs = n => { for (const r of ROOMS){ const i = slots(r).indexOf(n); if (i>=0) return r; } return null; };
+function renderPlano(){
+  if (!$("plFams")) return;
+  const edit = can("camas");
+  $("plFams").innerHTML = FAM.map((f,i)=>{
+    const sin = f.m.filter(n=>!whereIs(n)), ok = f.m.length - sin.length;
+    return `<div class="famrow"><i style="background:var(${FCOL[i]})"></i><span><b>${esc(f.n)}</b>${sin.length?`<small class="sin">Sin cama: ${sin.map(esc).join(", ")}</small>`:""}</span><span class="ok ${!sin.length?"full":""}" title="personas con cama / total">${ok}/${f.m.length}</span></div>`;
+  }).join("");
+  let last = "";
+  const opts = sel => `<option value="">— libre —</option>` + FAM.map(f=>`<optgroup label="${esc(f.n)}">${f.m.map(n=>{ const w = whereIs(n);
+      return `<option ${n===sel?"selected":""} value="${esc(n)}">${esc(n)}${w && n!==sel ? ` (en ${w.n})` : ""}</option>`; }).join("")}</optgroup>`).join("");
+  $("plRooms").innerHTML = ROOMS.map(r=>{
+    let h = "";
+    if (r.f!==last){ h = `<div class="flr">${r.f==="pb"?"Planta baja":r.f==="sf"?"Salón planta baja · sofás cama":"Planta primera"}</div>`; last = r.f; }
+    const s = slots(r);
+    const body = edit
+      ? `<div class="slots">${s.map((n,i)=>`<label class="slot"><span>${r.beds[i]}</span><select data-r="${r.id}" data-s="${i}" aria-label="${r.n}, ${r.beds[i]}">${opts(n)}</select></label>`).join("")}</div>`
+      : `<div class="slots ro">${s.map((n,i)=>`<div class="slot"><span>${r.beds[i]}</span><b>${n?esc(n):'<span>libre</span>'}</b></div>`).join("")}</div>`;
+    return h + `<div class="roomrow" id="room-${r.id}"><div><b>${r.n}</b><small>${r.d} · ${r.p} plaza${r.p===1?"":"s"}</small></div>${body}</div>`;
+  }).join("");
+  document.querySelectorAll(".plano .chip").forEach(g=>{
+    const r = ROOMS.find(x=>x.id===g.dataset.r), i = +g.dataset.s, n = slots(r)[i] || "", rect = g.querySelector("rect"), t = g.querySelector("text");
+    const w = +rect.getAttribute("width"), max = Math.max(4, Math.floor((w-14)/8));
+    g.classList.toggle("on", !!n);
+    const fi = n ? famOf(n) : -1;
+    rect.style.fill = fi>=0 ? `color-mix(in srgb, var(${FCOL[fi]}) 55%, #fff)` : "";
+    t.textContent = n ? (n.length>max ? n.slice(0,max-1)+"…" : n) : "libre";
+    g.querySelector("title").textContent = `${r.n} · ${r.beds[i]}: ${n || "libre"}`;
+  });
+  ls.set(KH, asg);
+}
+$("plRooms").addEventListener("change", e=>{
+  const t = e.target; if (!t.dataset.r || !can("camas")) return;
+  const n = t.value;
+  if (n) ROOMS.forEach(r=>{ const s = slots(r); const i = s.indexOf(n); if (i>=0){ s[i] = ""; asg[r.id] = s; } }); // una persona solo en una cama
+  const r = ROOMS.find(x=>x.id===t.dataset.r), s = slots(r); s[+t.dataset.s] = n; asg[r.id] = s;
+  renderPlano();
+});
+$("pl-pb").parentElement.addEventListener("click", e=>{
+  const g = e.target.closest(".chip"); if (!g) return;
+  const row = $("room-"+g.dataset.r); if (!row) return;
+  row.scrollIntoView && row.scrollIntoView({behavior:"smooth",block:"center"});
+  const sel = row.querySelector(`select[data-s="${g.dataset.s}"]`); if (sel) setTimeout(()=>sel.focus(), 300);
+  row.classList.add("flash"); setTimeout(()=>row.classList.remove("flash"), 1200);
+});
+document.querySelectorAll(".pl-tab").forEach(b=>b.addEventListener("click", ()=>{
+  document.querySelectorAll(".pl-tab").forEach(x=>x.setAttribute("aria-selected", x===b));
+  ["pb","p1","ex"].forEach(id=>$("pl-"+id).hidden = id!==b.dataset.f);
+}));
+$("plReset").addEventListener("click", ()=>{ if (!can("camas")) return; asg = {}; renderPlano(); });
+renderPlano();
+
+// ===== PLANIFICACIÓN =====
+const PDAYS = [{id:"d31",t:"Jue 31 dic",s:"Nochevieja"},{id:"d1",t:"Vie 1 ene",s:"Año Nuevo"},{id:"d2",t:"Sáb 2 ene",s:"Vuelta a casa"}];
+const PG = {todos:{n:"Todos",c:"#c8202f"},mayores:{n:"Mayores",c:"#15513d"},ninos:{n:"Niños",c:"#d38b12"},cocina:{n:"Cocina",c:"#8e5a2b"},libre:{n:"Libre / opcional",c:"#4a7fb5"}};
+const H0 = 8, H1 = 27, HPX = 46; // de 08:00 a 03:00
+const KP = "nv26-plan-v1";
+const defPlan = () => [
+  {d:"d31",s:"16:00",e:"17:30",t:"Llegada e instalación",g:"todos"},
+  {d:"d31",s:"20:00",e:"22:00",t:"Preparación de la cena",g:"cocina"},
+  {d:"d31",s:"20:00",e:"22:00",t:"Juegos de los niños",g:"ninos"},
+  {d:"d31",s:"22:00",e:"23:45",t:"Cena de Nochevieja",g:"todos"},
+  {d:"d31",s:"23:45",e:"00:30",t:"Campanadas y uvas",g:"todos"},
+  {d:"d31",s:"00:30",e:"03:00",t:"Fiesta",g:"mayores"},
+  {d:"d1",s:"10:00",e:"11:30",t:"Desayuno",g:"todos"},
+  {d:"d1",s:"14:00",e:"16:30",t:"Comida de Año Nuevo",g:"todos"},
+  {d:"d1",s:"21:00",e:"22:30",t:"Cena",g:"todos"},
+  {d:"d2",s:"09:30",e:"11:00",t:"Desayuno",g:"todos"},
+  {d:"d2",s:"14:00",e:"15:30",t:"Comida de despedida",g:"todos"},
+  {d:"d2",s:"15:30",e:"17:00",t:"Recogida y salida",g:"todos"}
+];
+// la llegada es a las 16:00: corrige planes guardados con la hora antigua
+const fixPlan = p => (Array.isArray(p)?p:[]).filter(x=>!(x.d==="d31"&&x.t==="Comida"&&x.s==="14:00")).map(x=>x.d==="d31"&&x.t==="Llegada e instalación"&&x.s==="12:00"?{...x,s:"16:00",e:"17:30"}:x);
+let plan = fixPlan(ls.get(KP) || defPlan());
+let pDay = "d31", pEdit = -1;
+const tmin = s => { let [h,m] = s.split(":").map(Number); if (h < H0) h += 24; return h*60+m; };
+const ypx = m => (m - H0*60) / 60 * HPX;
+function renderPlan(){
+  const Hh = (H1-H0)*HPX;
+  $("calTabs").innerHTML = PDAYS.map(d=>`<button type="button" role="tab" class="cday" data-d="${d.id}" aria-selected="${d.id===pDay}"><b>${d.t}</b><span>${d.s}</span></button>`).join("");
+  $("calHours").style.height = Hh+"px";
+  $("calHours").innerHTML = Array.from({length:H1-H0},(_,i)=>i?`<span style="top:${i*HPX}px">${String((H0+i)%24).padStart(2,"0")}:00</span>`:"").join("");
+  $("calCols").innerHTML = PDAYS.map(d=>{
+    let lines = "";
+    for (let i=1;i<(H1-H0)*2;i++){ const mid = d.id==="d31" && i===(24-H0)*2; lines += `<div class="hl ${i%2?"half":""} ${mid?"mid":""}" style="top:${i*HPX/2}px"></div>${mid?`<span class="midlbl" style="top:${i*HPX/2}px">🎆 ¡2027!</span>`:""}`; }
+    // carriles para cosas en paralelo
+    const evs = plan.map((p,i)=>({...p,i,a:tmin(p.s),b:Math.max(tmin(p.e),tmin(p.s)+15)})).filter(p=>p.d===d.id).sort((x,y)=>x.a-y.a||y.b-x.b);
+    let groups = [], cur = null;
+    evs.forEach(ev=>{ if(!cur || ev.a >= cur.end){ cur = {items:[],end:0,lanes:[]}; groups.push(cur); }
+      let l = cur.lanes.findIndex(end=>end<=ev.a); if (l<0){ l = cur.lanes.length; cur.lanes.push(0); }
+      cur.lanes[l] = ev.b; ev.l = l; cur.items.push(ev); cur.end = Math.max(cur.end, ev.b); });
+    const html = groups.flatMap(g=>g.items.map(ev=>{ const n = g.lanes.length, w = 100/n;
+      return `<button type="button" class="ev ${ev.i===pEdit?"sel":""}" data-i="${ev.i}" style="top:${ypx(ev.a)+1}px;height:${ypx(ev.b)-ypx(ev.a)-2}px;left:calc(${ev.l*w}% + 3px);width:calc(${w}% - 6px);background:${(PG[ev.g]||PG.todos).c}">
+        <b>${esc(ev.t)}</b><small>${ev.s} – ${ev.e}</small></button>`; })).join("");
+    const off = d.id==="d31" ? `<div class="off" style="top:0;height:${ypx(16*60)}px"><span>Llegada a las 16:00</span></div>`
+      : d.id==="d2" ? `<div class="off" style="top:${ypx(17*60)}px;bottom:0"><span>Salida sobre las 17:00</span></div>` : "";
+    return `<div class="ccol ${d.id===pDay?"on":""}" data-d="${d.id}" style="height:${Hh}px">${lines}${off}${html}</div>`;
+  }).join("");
+  $("calLegend").innerHTML = Object.values(PG).map(g=>`<span><i style="background:${g.c}"></i>${g.n}</span>`).join("");
+  ls.set(KP, plan);
+}
+$("pD").innerHTML = PDAYS.map(d=>`<option value="${d.id}">${d.t} · ${d.s}</option>`).join("");
+$("pG").innerHTML = Object.entries(PG).map(([k,g])=>`<option value="${k}">${g.n}</option>`).join("");
+function pReset(){ pEdit=-1; $("pFormT").textContent="Añadir al plan"; $("pSave").textContent="Añadir"; $("pDel").hidden=$("pCancel").hidden=true; $("pT").value=""; renderPlan(); }
+$("calTabs").addEventListener("click", e=>{ const b=e.target.closest(".cday"); if(!b) return; pDay=b.dataset.d; $("pD").value=pDay; renderPlan(); });
+$("calCols").addEventListener("click", e=>{
+  const ev = e.target.closest(".ev");
+  if (ev){ const p = plan[+ev.dataset.i]; pEdit = +ev.dataset.i;
+    $("pD").value=p.d; $("pS").value=p.s; $("pE").value=p.e; $("pT").value=p.t; $("pG").value=p.g;
+    $("pFormT").textContent="Cambiar actividad"; $("pSave").textContent="Guardar cambios"; $("pDel").hidden=$("pCancel").hidden=false;
+    renderPlan(); $("pForm").scrollIntoView({behavior:"smooth",block:"nearest"}); return; }
+  if (e.target.closest(".off")) return;
+  const col = e.target.closest(".ccol"); if (!col) return; // tocar un hueco: prepara esa hora
+  const y = e.clientY - col.getBoundingClientRect().top, m = Math.floor((H0*60 + y/HPX*60)/30)*30;
+  const f = x => `${String(Math.floor(x/60)%24).padStart(2,"0")}:${String(x%60).padStart(2,"0")}`;
+  pReset(); $("pD").value=col.dataset.d; $("pS").value=f(m); $("pE").value=f(m+60); $("pT").focus();
+});
+$("pForm").addEventListener("submit", e=>{
+  e.preventDefault(); const t=$("pT").value.trim(); if(!t) return;
+  const it = {d:$("pD").value, s:$("pS").value, e:$("pE").value, t, g:$("pG").value};
+  if (pEdit>=0) plan[pEdit]=it; else plan.push(it);
+  pDay = it.d; pReset();
+});
+$("pDel").addEventListener("click", ()=>{ if(pEdit>=0){ plan.splice(pEdit,1); pReset(); } });
+$("pCancel").addEventListener("click", pReset);
+renderPlan();
+
+// ===== COMIDAS =====
+const KM = "nv26-comidas-v1";
+let ms = ls.get(KM) || MEALS.map(()=>[]);
+const famOpts = sel => `<option value="">¿Quién se encarga?</option>` + FAM.map(f=>`<option ${sel===f.n?"selected":""}>${esc(f.n)}</option>`).join("");
+function renderMeals(){
+  $("meals").innerHTML = MEALS.map((m,i)=> i!==1 ? "" : `<section class="meal${i===1?" star":""}">
+    <div class="mhead"><span class="when">${m.w}</span><h3>${m.t}</h3>${i===1?'<span class="tag">Cada familia lleva algo</span>':""}</div>
+    ${m.ideas?`<div class="mideas"><span>💡 ${m.note||"Ideas:"}</span>${m.ideas.map(x=>`<button type="button" data-idea="${i}">${esc(x)}</button>`).join("")}</div>`:""}
+    <ul class="mitems">${(ms[i]||[]).map((it,k)=>`<li><span class="dish">${esc(it.c)}</span><span class="mfam">${it.f?esc(it.f):'<span style="color:var(--muted)">Sin asignar</span>'}</span><button type="button" class="x" data-m="${i}" data-k="${k}">Quitar</button></li>`).join("") || `<li class="none">Todavía no hay nada apuntado.</li>`}</ul>
+    <form class="madd" data-m="${i}">
+      <label class="sr" for="mc${i}" style="position:absolute;left:-9999px">Comida</label>
+      <input id="mc${i}" placeholder="${i===1?"Ej.: langostinos, tarta, uvas…":"¿Qué se va a hacer?"}" required>
+      <label class="sr" for="mf${i}" style="position:absolute;left:-9999px">Familia</label>
+      <select id="mf${i}">${famOpts("")}</select>
+      <button class="btn primary" type="submit">Añadir</button>
+    </form></section>`).join("");
+  ls.set(KM, ms);
+}
+$("meals").addEventListener("click", e=>{ const b = e.target.closest("[data-idea]"); if (!b || !can("comidas")) return;
+  const inp = $("mc"+b.dataset.idea); inp.value = b.textContent; inp.focus(); });
+$("meals").addEventListener("submit", e=>{
+  e.preventDefault(); const i=+e.target.dataset.m, c=$("mc"+i).value.trim(); if(!c) return;
+  (ms[i]=ms[i]||[]).push({c, f:$("mf"+i).value}); renderMeals(); $("mc"+i).focus();
+});
+$("meals").addEventListener("click", e=>{ const t=e.target; if(t.dataset.k!==undefined){ms[t.dataset.m].splice(+t.dataset.k,1); renderMeals();} });
+renderMeals();
+
+// subpestañas
+document.querySelectorAll(".st").forEach(b=>b.addEventListener("click", ()=>{
+  b.closest(".subtabs").querySelectorAll(".st").forEach(x=>{x.setAttribute("aria-selected", x===b); $(x.dataset.p).hidden = x!==b;});
+}));
+renderCasa(); renderGastos();
+
+// ===== ORGANIZACIÓN · DECORACIÓN =====
+// Dibujos propios en una caja de 100x100
+const MOT = {
+ dinosaurio:{k:["dino","dinosaur","t-rex","rex"],c:"#3f9b4a",d:c=>`<path d="M14 70c0-16 14-26 32-26 10 0 16-12 18-22 2-8 10-12 17-9 6 3 6 11 0 13l-6 2c-2 10-2 20-6 28 12 2 20 8 22 16-10-3-18-4-24-2l-2 12h-8l-2-10h-14l-2 10h-8l-2-12c-8-2-12-6-15 0Z" fill="${c}"/><circle cx="74" cy="17" r="2.2" fill="#222"/><path d="M30 46l5-8 5 7M42 43l5-8 5 7M54 46l4-8 5 8" fill="#f2c94c"/><path d="M76 25q-4 3-8 1" stroke="#222" stroke-width="1.6" fill="none"/>`},
+ unicornio:{k:["unicorn"],c:"#f7c6dd",d:c=>`<path d="M30 92c-2-22 4-40 14-50l-2-10 10 6c10-4 22-2 28 6 6 8 8 16 2 20-4 3-10 0-14-2-4 10-2 20 2 30Z" fill="#fff" stroke="#e7a3c4" stroke-width="2"/><path d="M60 30l14-26 -4 28Z" fill="#f2c94c" stroke="#d9a93a" stroke-width="1"/><circle cx="68" cy="42" r="2.5" fill="#333"/><circle cx="40" cy="38" r="8" fill="#b18cf0"/><circle cx="34" cy="50" r="8" fill="#ff8fc1"/><circle cx="32" cy="63" r="8" fill="#7ec8f7"/><circle cx="32" cy="76" r="7" fill="#ffd36e"/><circle cx="48" cy="30" r="6" fill="#ff8fc1"/>`},
+ estrella:{k:["estrell","star"],c:"#f2c94c",d:c=>`<path d="M50 6l12 28 30 3-23 20 7 30-26-16-26 16 7-30L8 37l30-3Z" fill="${c}" stroke="#d9a93a" stroke-width="2" stroke-linejoin="round"/>`},
+ corazon:{k:["corazon","amor","cariño"],c:"#e54b6b",d:c=>`<path d="M50 88S10 62 10 36c0-14 11-24 23-24 8 0 14 4 17 10 3-6 9-10 17-10 12 0 23 10 23 24 0 26-40 52-40 52Z" fill="${c}"/><path d="M26 30q4-8 12-8" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".6"/>`},
+ copo:{k:["nieve","copo","invierno","frio"],c:"#5aa9e6",d:c=>`<g stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none">${[0,60,120].map(a=>`<g transform="rotate(${a} 50 50)"><path d="M50 8v84M50 22l-9-9M50 22l9-9M50 78l-9 9M50 78l9 9"/></g>`).join("")}</g>`},
+ arbol:{k:["navidad","arbol","abeto","pino"],c:"#1f7a4d",d:c=>`<rect x="44" y="78" width="12" height="16" fill="#7a4a2a"/><path d="M50 14 22 50h12L16 80h68L66 50h12Z" fill="${c}"/><path d="M50 4l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#f2c94c"/><circle cx="38" cy="66" r="4" fill="#e54b6b"/><circle cx="60" cy="58" r="4" fill="#f2c94c"/><circle cx="52" cy="72" r="4" fill="#5aa9e6"/><circle cx="46" cy="42" r="3.5" fill="#e54b6b"/>`},
+ fuegos:{k:["fuego","fiesta","nochevieja","año nuevo","celebra","2027"],c:"#e54b6b",d:c=>`<g stroke-linecap="round" stroke-width="4" fill="none">${[0,30,60,90,120,150,180,210,240,270,300,330].map((a,i)=>`<path d="M50 34v-24" stroke="${["#e54b6b","#f2c94c","#5aa9e6","#9b6bd6"][i%4]}" transform="rotate(${a} 50 50)"/>`).join("")}</g><circle cx="50" cy="50" r="7" fill="#f2c94c"/>`},
+ globo:{k:["globo","cumple"],c:"#9b6bd6",d:c=>`<ellipse cx="50" cy="38" rx="26" ry="31" fill="${c}"/><path d="M46 68h8l-4 6Z" fill="${c}"/><path d="M50 74q-8 10 0 18t0 8" stroke="#666" stroke-width="1.5" fill="none"/><ellipse cx="40" cy="26" rx="6" ry="10" fill="#fff" opacity=".35"/>`},
+ luna:{k:["luna","noche","dormir","sueño","sueno"],c:"#f2c94c",d:c=>`<path d="M62 8a42 42 0 1 0 30 62A34 34 0 0 1 62 8Z" fill="${c}"/><circle cx="40" cy="44" r="4" fill="#d9a93a" opacity=".5"/><circle cx="52" cy="68" r="6" fill="#d9a93a" opacity=".4"/>`},
+ arcoiris:{k:["arcoiris","arco iris","colores"],c:"#e54b6b",d:c=>`<g fill="none" stroke-width="7">${["#e54b6b","#f39c3c","#f2c94c","#3f9b4a","#5aa9e6","#9b6bd6"].map((s,i)=>`<path d="M${8+i*7} 78a${42-i*7} ${42-i*7} 0 0 1 ${84-i*14} 0" stroke="${s}"/>`).join("")}</g><ellipse cx="14" cy="80" rx="12" ry="7" fill="#fff" stroke="#ddd"/><ellipse cx="86" cy="80" rx="12" ry="7" fill="#fff" stroke="#ddd"/>`},
+ cohete:{k:["cohete","espacio","astronaut","planeta","nave"],c:"#e54b6b",d:c=>`<path d="M50 4c14 12 18 34 14 58H36C32 38 36 16 50 4Z" fill="#eef1f4" stroke="#9aa6b2" stroke-width="2"/><circle cx="50" cy="32" r="8" fill="#5aa9e6" stroke="#9aa6b2" stroke-width="2"/><path d="M36 48 22 66l14-2ZM64 48l14 18-14-2Z" fill="${c}"/><path d="M42 62h16l-8 26Z" fill="#f39c3c"/><path d="M46 62h8l-4 14Z" fill="#f2c94c"/>`},
+ balon:{k:["futbol","balon","pelota","gol"],c:"#222",d:c=>`<circle cx="50" cy="50" r="40" fill="#fff" stroke="${c}" stroke-width="3"/><path d="M50 34l15 11-6 18H41l-6-18Z" fill="${c}"/><path d="M50 34V12M65 45l20-6M59 63l12 18M41 63 29 81M35 45l-20-6" stroke="${c}" stroke-width="3"/>`},
+ mariposa:{k:["mariposa"],c:"#9b6bd6",d:c=>`<ellipse cx="30" cy="36" rx="22" ry="18" fill="${c}"/><ellipse cx="70" cy="36" rx="22" ry="18" fill="${c}"/><ellipse cx="34" cy="66" rx="16" ry="14" fill="#ff8fc1"/><ellipse cx="66" cy="66" rx="16" ry="14" fill="#ff8fc1"/><rect x="47" y="22" width="6" height="58" rx="3" fill="#333"/><path d="M48 22q-6-12-12-14M52 22q6-12 12-14" stroke="#333" stroke-width="2" fill="none"/>`},
+ coche:{k:["coche","carrera","auto"],c:"#e54b6b",d:c=>`<path d="M8 66V54l12-4 12-16h32l14 16 14 4v12Z" fill="${c}"/><path d="M36 38h12v12H26ZM54 38h8l10 12H54Z" fill="#cfe8fb"/><circle cx="28" cy="68" r="10" fill="#333"/><circle cx="74" cy="68" r="10" fill="#333"/><circle cx="28" cy="68" r="4" fill="#ccc"/><circle cx="74" cy="68" r="4" fill="#ccc"/>`},
+ gato:{k:["gato","gatito"],c:"#f39c3c",d:c=>`<path d="M18 40 22 8l20 18h16l20-18 4 32c4 28-12 48-32 48S14 68 18 40Z" fill="${c}"/><circle cx="38" cy="50" r="5" fill="#222"/><circle cx="62" cy="50" r="5" fill="#222"/><path d="M46 62h8l-4 5Z" fill="#e54b6b"/><path d="M10 60h22M12 68h20M68 60h22M68 68h20" stroke="#222" stroke-width="1.5"/>`},
+ perro:{k:["perro","perrito","cachorro"],c:"#b98a5a",d:c=>`<ellipse cx="50" cy="52" rx="28" ry="30" fill="${c}"/><ellipse cx="22" cy="46" rx="10" ry="22" fill="#7a5a3a" transform="rotate(15 22 46)"/><ellipse cx="78" cy="46" rx="10" ry="22" fill="#7a5a3a" transform="rotate(-15 78 46)"/><circle cx="40" cy="46" r="4.5" fill="#222"/><circle cx="60" cy="46" r="4.5" fill="#222"/><ellipse cx="50" cy="62" rx="8" ry="6" fill="#222"/><path d="M50 68v6" stroke="#222" stroke-width="2"/><path d="M46 76q4 6 8 0" fill="#e54b6b"/>`},
+ flor:{k:["flor","primavera","jardin"],c:"#ff8fc1",d:c=>`<path d="M50 56v40" stroke="#3f9b4a" stroke-width="5"/><ellipse cx="62" cy="80" rx="12" ry="5" fill="#3f9b4a" transform="rotate(-30 62 80)"/>${[0,60,120,180,240,300].map(a=>`<ellipse cx="50" cy="20" rx="11" ry="16" fill="${c}" transform="rotate(${a} 50 38)"/>`).join("")}<circle cx="50" cy="38" r="10" fill="#f2c94c"/>`},
+ corona:{k:["princesa","principe","rey","reina","corona"],c:"#f2c94c",d:c=>`<path d="M10 74 16 28l18 22 16-30 16 30 18-22 6 46Z" fill="${c}" stroke="#d9a93a" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="74" width="80" height="12" rx="3" fill="#d9a93a"/><circle cx="50" cy="56" r="6" fill="#e54b6b"/><circle cx="28" cy="62" r="4.5" fill="#5aa9e6"/><circle cx="72" cy="62" r="4.5" fill="#3f9b4a"/>`}
+};
+const PAL = {dinosaurio:["#e6f4e2","#2d6a35"],unicornio:["#fbe8f3","#8c3f8f"],cohete:["#1b2350","#ffffff"],luna:["#1b2350","#ffffff"],arbol:["#0e3b2c","#ffffff"],fuegos:["#141b3a","#ffffff"],copo:["#e3f1fb","#1f4f7a"],balon:["#e4f3e1","#1f5a2a"],corona:["#fdf3d6","#8a5a00"],corazon:["#fde6ea","#a3243e"],mariposa:["#f1eafc","#5b3a95"],flor:["#fdeef4","#9a2f63"]};
+const KD = "nv26-deco-v1";
+let deco = ls.get(KD) || [];
+let dCur = null;
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+function rnd(seed){ let s = seed>>>0 || 1; return ()=>{ s = (s*1664525+1013904223)>>>0; return s/4294967296; }; }
+function parseDesc(desc){
+  const t = norm(desc);
+  let m = Object.keys(MOT).filter(k=>MOT[k].k.some(w=>t.includes(norm(w))));
+  if (!m.length) m = ["estrella","fuegos"];
+  const fam = FAM.find(f=>t.includes(norm(f.n)));
+  const place = /habitaci/.test(t) ? "Habitación de" : /bano/.test(t) ? "Baño de" : "";
+  let title = fam ? (place ? `${place} la familia ${fam.n}` : (fam.n==="Abuelo"||fam.m.length===1 ? fam.n : `Familia ${fam.n}`)) : (/bano/.test(t) ? "Baño" : /cocina/.test(t) ? "Cocina" : /salon/.test(t) ? "Salón" : "¡Feliz 2027!");
+  if (fam && fam.n==="Abuelo") title = place ? `${place}l abuelo` : "Para el abuelo";
+  return {m:m.slice(0,4), title};
+}
+function posterSVG(p){
+  const r = rnd(p.seed), first = p.m[0], [bg,ink] = PAL[first] || ["#fff8e8","#7d1f22"];
+  const dark = ["#1b2350","#0e3b2c","#141b3a"].includes(bg);
+  // confeti y estrellitas de fondo
+  let conf = ""; for (let i=0;i<46;i++){ const x=8+r()*194, y=8+r()*281, s=1+r()*2.6, c=["#e54b6b","#f2c94c","#5aa9e6","#3f9b4a","#9b6bd6"][i%5];
+    conf += r()<.5 ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s.toFixed(1)}" fill="${c}" opacity="${dark?.9:.55}"/>` : `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(s*1.6).toFixed(1)}" height="${(s*.8).toFixed(1)}" fill="${c}" opacity="${dark?.9:.55}" transform="rotate(${Math.round(r()*180)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }
+  // dibujos grandes
+  const n = p.m.length, big = n===1?120:n===2?88:n===3?70:60;
+  const spots = n===1?[[105,175]]:n===2?[[62,170],[148,190]]:n===3?[[52,160],[150,155],[100,222]]:[[55,150],[155,150],[55,225],[155,225]];
+  const bigs = p.m.map((k,i)=>{ const [cx,cy]=spots[i], s=big*(0.9+r()*0.2), rot=Math.round((r()-.5)*16);
+    return `<g transform="translate(${(cx-s/2).toFixed(1)} ${(cy-s/2).toFixed(1)}) rotate(${rot} ${s/2} ${s/2}) scale(${(s/100).toFixed(3)})">${MOT[k].d(MOT[k].c)}</g>`; }).join("");
+  // pequeños por el borde
+  let smalls = ""; for (let i=0;i<8;i++){ const k=p.m[i%n], s=16+r()*8, left=i%2===0;
+    const x = left ? 12+r()*8 : 198-s-r()*8, y = 92+(i>>1)*40+r()*14;
+    smalls += `<g opacity=".85" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(s/100).toFixed(3)})">${MOT[k].d(MOT[k].c)}</g>`; }
+  const tit = esc(p.title||""), words = tit.split(" "), lines = [];
+  words.forEach(w=>{ const l=lines[lines.length-1]; if(l && (l+" "+w).length<=16) lines[lines.length-1]=l+" "+w; else lines.push(w); });
+  const fs = lines.length>3?17:lines.length>2?20:24;
+  const tt = lines.slice(0,4).map((l,i)=>`<text x="105" y="${40+i*fs*1.12}" text-anchor="middle" font-family="'Berkshire Swash',Georgia,serif" font-size="${fs}" fill="${ink}">${l}</text>`).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297"><rect width="210" height="297" fill="${bg}"/>${conf}
+    <rect x="6" y="6" width="198" height="285" rx="10" fill="none" stroke="${ink}" stroke-width="1.6" stroke-dasharray="5 3" opacity=".6"/>
+    ${tt}${smalls}${bigs}
+    <text x="105" y="282" text-anchor="middle" font-family="Nunito,Arial,sans-serif" font-weight="800" font-size="8.5" fill="${ink}" opacity=".85">${esc(p.sub||"Nochevieja 2026 · Familia Meseguer")}</text></svg>`;
+}
+function showPoster(){
+  if (!dCur){ $("dPaper").innerHTML = `<div style="display:grid;place-items:center;height:100%;color:#888;padding:20px;text-align:center">Escribe una descripción y pulsa “Generar cartel”.</div>`; $("dDown").removeAttribute("href"); return; }
+  const svg = posterSVG(dCur); $("dPaper").innerHTML = svg;
+  try{ $("dDown").href = URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"})); }catch(e){}
+}
+function genPoster(newSeed){
+  const desc = $("dDesc").value.trim(); if (!desc) return;
+  const p = parseDesc(desc);
+  if (!newSeed && dCur && dCur.desc===desc){ dCur.title=$("dTit").value||p.title; dCur.sub=$("dSub").value; }
+  else dCur = {desc, m:p.m, title: newSeed && dCur ? ($("dTit").value||p.title) : p.title, sub:$("dSub").value, seed:Math.floor(Math.random()*1e9)};
+  if (newSeed) dCur.seed = Math.floor(Math.random()*1e9);
+  $("dTit").value = dCur.title; showPoster(); $("dMsg").textContent = "";
+}
+function renderDeco(){
+  $("dGal").innerHTML = deco.length ? deco.map((p,i)=>`<div class="dcard"><div class="paper" data-open="${i}">${posterSVG(p)}</div><small>${esc(p.desc)}</small><button type="button" class="x" data-del="${i}">Quitar</button></div>`).join("")
+    : `<p class="note">Todavía no hay carteles guardados.</p>`;
+  ls.set(KD, deco);
+}
+$("dList").textContent = Object.keys(MOT).join(", ");
+$("dIdeas").innerHTML = ["Cartel para la habitación de mi familia con dinosaurios y unicornios","Bienvenida a la casa con estrellas y fuegos artificiales","Cartel del baño con copos de nieve"].map(s=>`<button type="button">${esc(s)}</button>`).join("");
+$("dIdeas").addEventListener("click", e=>{ if(e.target.tagName==="BUTTON"){ $("dDesc").value=e.target.textContent; $("dTit").value=""; dCur=null; genPoster(false); } });
+$("dDesc").addEventListener("input", ()=>{ $("dTit").value=""; });
+$("dForm").addEventListener("submit", e=>{ e.preventDefault(); genPoster(false); });
+$("dTit").addEventListener("change", ()=>{ if(dCur){ dCur.title=$("dTit").value; showPoster(); } });
+$("dSub").addEventListener("change", ()=>{ if(dCur){ dCur.sub=$("dSub").value; showPoster(); } });
+$("dAgain").addEventListener("click", ()=>genPoster(true));
+$("dSave").addEventListener("click", ()=>{ if(!dCur) return; deco.unshift({...dCur}); renderDeco(); $("dMsg").textContent="Guardado en la galería."; });
+$("dGal").addEventListener("click", e=>{
+  const o = e.target.closest("[data-open]"), d = e.target.dataset.del;
+  if (o){ dCur = {...deco[+o.dataset.open]}; $("dDesc").value=dCur.desc; $("dTit").value=dCur.title; $("dSub").value=dCur.sub||""; showPoster(); $("dPaper").scrollIntoView&&$("dPaper").scrollIntoView({behavior:"smooth",block:"center"}); }
+  else if (d!==undefined){ deco.splice(+d,1); renderDeco(); }
+});
+$("dPrint").addEventListener("click", ()=>{
+  if (!dCur) return;
+  let pa = $("printArea"); if (!pa){ pa=document.createElement("div"); pa.id="printArea"; document.body.appendChild(pa); }
+  pa.innerHTML = posterSVG(dCur); document.body.classList.add("printing");
+  try{ window.print(); }catch(e){}
+  setTimeout(()=>document.body.classList.remove("printing"), 500);
+  $("dMsg").textContent = "Si no se abre la impresión, pulsa “Descargar” e imprime el archivo.";
+});
+showPoster(); renderDeco();
+
+// ===== REGISTRO DE CAMBIOS (solo administradores) =====
+let logs = [], logOn = false, logWanted = false, logFilter = "";
+function startLog(){
+  logWanted = true;
+  if (logOn || !sync.db) return; logOn = true;
+  try{
+    sync.db.collection("log").orderBy("t","desc").limit(300).onSnapshot(qs=>{
+      logs = qs.docs.map(d=>({id:d.id, ...d.data()})); renderLog();
+    }, ()=>{ logOn = false; });
+  }catch(e){ logOn = false; }
+}
+function renderLog(){
+  if (!$("logList")) return;
+  const latest = {}; logs.forEach(l=>{ if (!(l.k in latest)) latest[l.k] = l.id; });
+  $("logFil").innerHTML = [["","Todo"],...Object.entries(SECT)].map(([k,n])=>`<button type="button" data-f="${k}" aria-pressed="${logFilter===k}">${n}</button>`).join("");
+  const list = logs.filter(l=>!logFilter || l.k===logFilter);
+  const dt = t => new Date(t).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+  $("logList").innerHTML = list.length ? list.map(l=>{
+    const isLast = latest[l.k]===l.id, ok = isLast && l.prev && sync.remote[l.k]===l.next;
+    return `<li><span class="lt">${dt(l.t)}</span><span class="lw"><b>${esc(l.who)}</b> <small>${esc((ROLES[l.r]||{}).n||"")}</small></span>
+      <span class="ls"><span class="tag">${esc(SECT[l.k]||l.k)}</span> ${esc(l.s)}</span>
+      <span class="lu">${ok ? `<button type="button" class="btn" data-undo="${esc(l.id)}">Deshacer</button>` : (isLast && !l.prev ? `<small>primer cambio</small>` : "")}</span></li>`;
+  }).join("") : `<li class="none">Todavía no hay cambios registrados.</li>`;
+}
+$("logFil").addEventListener("click", e=>{ const b = e.target.closest("[data-f]"); if (b){ logFilter = b.dataset.f; renderLog(); } });
+$("logList").addEventListener("click", e=>{
+  const id = e.target.dataset.undo; if (!id || !can("log")) return;
+  const l = logs.find(x=>x.id===id); if (!l || !l.prev || sync.remote[l.k]!==l.next) return;
+  sync.lastAct = Date.now(); sync.label[l.k] = "Deshace: " + l.s;
+  try{ sync.apply[l.k](JSON.parse(l.prev)); }catch(err){}
+  e.target.disabled = true; e.target.textContent = "Deshecho";
+});
+
+// ===== ORGANIZACIÓN · TURNOS DE LOS HIJOS =====
+const KIDS = (Array.isArray(FD.kids) ? FD.kids : []).flatMap(([f,ks])=>ks.map(n=>({n,f})));
+const EARLY = Array.isArray(FD.early) ? FD.early : []; // solo hasta el desayuno del día 1
+const SHIFTS = {
+  poner31:  {d:"31 dic", h:"21:30", t:"Poner la cena de Nochevieja", x:"Mesa completa para 30: mantel, platos, vasos, copas, cubiertos, servilletas, pan y agua."},
+  uvas31:   {d:"31 dic", h:"tarde", t:"Uvas y brindis", x:"Preparar 12 uvas por persona (en vasitos o platitos) y las copas para el brindis."},
+  recoger31:{d:"31 dic", h:"23:30", t:"Recoger la cena de Nochevieja", x:"Llevar platos a la cocina, tirar restos, pasar un trapo a la mesa y dejar sitio para las uvas."},
+  guard31:  {d:"31 dic", h:"noche", t:"Guardianes de la noche", x:"Salón recogido, botellas al vidrio, basura cambiada y entrada ordenada antes de dormir."},
+  des1:     {d:"1 ene",  h:"mañana", t:"Desayuno", x:"Poner el desayuno, recoger, secar y guardar."},
+  fiesta1:  {d:"1 ene",  h:"mañana", t:"Recoger la fiesta", x:"Vasos y copas a la cocina, confeti y serpentinas, botellas al vidrio, cojines y mantas en su sitio."},
+  com1:     {d:"1 ene",  h:"mediodía", t:"Comida de Año Nuevo", x:"Poner la mesa, recoger, secar y guardar."},
+  cena1:    {d:"1 ene",  h:"noche", t:"Cena", x:"Poner la mesa, recoger, secar y guardar."},
+  guard1:   {d:"1 ene",  h:"noche", t:"Guardianes de la noche", x:"Salón recogido, leña para la chimenea (con un adulto), basura y entrada ordenada."},
+  des2:     {d:"2 ene",  h:"mañana", t:"Desayuno", x:"Poner el desayuno, recoger, secar y guardar."},
+  com2:     {d:"2 ene",  h:"mediodía", t:"Comida de despedida", x:"Poner la mesa, recoger, secar y guardar."},
+  final2:   {d:"2 ene",  h:"tarde", t:"Recogida final", x:"Repasar salón y habitaciones por si se olvida algo y dejar las bolsas de basura listas."}
+};
+// turnos de cada grupo (los grupos 1 y 2 llevan a los que se van antes y terminan antes de que se vayan)
+const GSHIFTS = [["poner31","des1"],["uvas31","recoger31"],["guard31","com2"],["fiesta1","des2"],["com1","final2"],["cena1","guard1"]];
+const KT = "nv26-turnos-v1";
+const defTurnos = () => ({groups:null, fixed:false, by:"", at:0});
+let tu = ls.get(KT) || defTurnos();
+let tSel = null, tArm = 0;
+const kidFam = n => (KIDS.find(k=>k.n===n)||{}).f || "";
+const kidCol = n => { const i = FAM.findIndex(f=>f.n===kidFam(n)); return i>=0 ? `var(${FCOL[i]})` : "#999"; };
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function drawGroups(){
+  for (let tries=0; tries<500; tries++){
+    const g = [[],[],[],[],[],[]], e = shuffle(EARLY.slice());
+    g[0].push(e[0]); g[1].push(e[1]);
+    // primero las familias con más hijos, para que siempre encaje
+    const rest = shuffle(KIDS.filter(k=>!EARLY.includes(k.n)));
+    const famSize = f => KIDS.filter(k=>k.f===f).length;
+    rest.sort((a,b)=>famSize(b.f)-famSize(a.f));
+    let ok = true;
+    for (const k of rest){
+      const opts = shuffle([0,1,2,3,4,5].filter(i=>g[i].length<3 && !g[i].some(n=>kidFam(n)===k.f)));
+      if (!opts.length){ ok = false; break; }
+      g[opts[0]].push(k.n);
+    }
+    if (ok) return g.map(x=>shuffle(x));
+  }
+  return null;
+}
+function validGroups(g){ return g.every(x=>x.length===3 && new Set(x.map(kidFam)).size===3); }
+function renderTurnos(){
+  if (!$("tGroups")) return;
+  const adm = can("turnos"), g = tu.groups, fixed = !!(g && tu.fixed);
+  const when = tu.at ? new Date(tu.at).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) : "";
+  $("tState").className = "tstate " + (!g ? "none" : fixed ? "fixed" : "draft");
+  $("tState").innerHTML = !g ? `Todavía no se ha hecho el sorteo.${adm?"":" <small>Lo hará un administrador.</small>"}`
+    : fixed ? `🔒 Grupos definitivos <small>fijados por ${esc(tu.by)} el ${when}</small>`
+    : `🔓 Borrador: todavía puede cambiar <small>sorteo de ${esc(tu.by)} · ${when}</small>`;
+  let act = "";
+  if (adm){
+    if (!fixed) act += `<button class="btn primary" type="button" data-t="draw">${g?"Volver a sortear":"Sortear grupos"}</button>`;
+    if (g && !fixed) act += `<button class="btn" type="button" data-t="fix">Dar por bueno y fijar</button>`;
+    if (fixed) act += `<button class="btn warn" type="button" data-t="unlock">${Date.now()-tArm<6000?"¿Seguro? Pulsa otra vez para desbloquear":"Desbloquear"}</button>`;
+  }
+  $("tAct").innerHTML = act;
+  if (adm && g) $("tMsg").textContent = tSel ? `Has elegido a ${tSel}. Toca a otro primo de otro grupo para intercambiarlos.` : "Para un cambio puntual, toca a un primo y luego a otro de otro grupo y se intercambian (si siguen siendo 3 familias distintas).";
+  else if (!adm) $("tMsg").textContent = "";
+  // tus turnos
+  const myFam = ME && famOf(ME.n)>=0 ? FAM[famOf(ME.n)].n : "";
+  const mine = g ? g.flatMap((x,i)=>x.filter(n=>n===(ME&&ME.n) || kidFam(n)===myFam).map(n=>({n,i}))) : [];
+  $("tMine").innerHTML = mine.length ? `<div class="box"><b>Turnos de tu familia${fixed?"":" (borrador)"}</b><ul>${mine.map(m=>`<li><b>${esc(m.n)}</b> · Grupo ${m.i+1}: ${GSHIFTS[m.i].map(s=>`${SHIFTS[s].t} (${SHIFTS[s].d}, ${SHIFTS[s].h})`).join(" y ")}</li>`).join("")}</ul></div>` : "";
+  // grupos
+  const kidHtml = n => { const me = ME && n===ME.n; const inner = `<i style="background:${kidCol(n)}"></i>${esc(n)}${EARLY.includes(n)?` <small>hasta el desayuno del 1</small>`:""}`;
+    return adm ? `<button type="button" class="kid ${tSel===n?"sel":""} ${me?"tme":""}" data-k="${esc(n)}">${inner}</button>` : `<span class="kid ${me?"tme":""}">${inner}</span>`; };
+  $("tGroups").innerHTML = GSHIFTS.map((ss,i)=>`<div class="tg"><h4>Grupo ${i+1}</h4>
+    <div class="kids">${g ? g[i].map(kidHtml).join("") : `<span class="note">Pendiente del sorteo</span>`}</div>
+    <ol>${ss.map(s=>`<li><b>${SHIFTS[s].d} · ${SHIFTS[s].h}</b> — ${SHIFTS[s].t}</li>`).join("")}</ol></div>`).join("");
+  // cuadrante por días
+  const order = Object.keys(SHIFTS), days = ["31 dic","1 ene","2 ene"];
+  $("tDays").innerHTML = days.map(d=>`<div class="tday"><h4>${d}</h4><ul>${order.filter(s=>SHIFTS[s].d===d).map(s=>{
+      const gi = GSHIFTS.findIndex(x=>x.includes(s)), kids = g ? g[gi] : [];
+      const me = kids.some(n=>n===(ME&&ME.n) || (myFam && kidFam(n)===myFam));
+      return `<li class="${me?"tme":""}"><b>${SHIFTS[s].h} · ${SHIFTS[s].t}</b><span>Grupo ${gi+1}${kids.length?": "+kids.map(esc).join(", "):""}</span></li>`; }).join("")}</ul></div>`).join("");
+  $("tTasks").innerHTML = Object.values(SHIFTS).filter((s,i,a)=>a.findIndex(x=>x.t===s.t)===i).map(s=>`<div class="box"><h3>${s.t}</h3><p style="margin:0">${s.x}</p></div>`).join("");
+  ls.set(KT, tu);
+}
+$("tAct").addEventListener("click", e=>{
+  const b = e.target.closest("[data-t]"); if (!b || !can("turnos")) return;
+  const a = b.dataset.t;
+  if (a==="draw"){ const g = drawGroups(); if (!g){ $("tMsg").textContent="No se ha podido hacer el sorteo, prueba otra vez."; return; }
+    sync.label[KT] = tu.groups ? "Vuelve a sortear los grupos (borrador)" : "Sortea los grupos (borrador)";
+    tu = {groups:g, fixed:false, by:ME.n, at:Date.now()}; tSel=null; }
+  else if (a==="fix"){ sync.label[KT] = "Fija los grupos como definitivos"; tu = {...tu, fixed:true, by:ME.n, at:Date.now()}; tSel=null; }
+  else if (a==="unlock"){
+    if (Date.now()-tArm > 6000){ tArm = Date.now(); renderTurnos(); setTimeout(()=>{ if(Date.now()-tArm>=6000) renderTurnos(); }, 6100); return; }
+    tArm = 0; sync.label[KT] = "Desbloquea los grupos"; tu = {...tu, fixed:false, by:ME.n, at:Date.now()}; }
+  renderTurnos();
+});
+$("tGroups").addEventListener("click", e=>{
+  const b = e.target.closest("[data-k]"); if (!b || !can("turnos") || !tu.groups) return;
+  const n = b.dataset.k;
+  if (!tSel || tSel===n){ tSel = tSel===n ? null : n; renderTurnos(); return; }
+  const gi = tu.groups.findIndex(x=>x.includes(tSel)), gj = tu.groups.findIndex(x=>x.includes(n));
+  if (gi===gj){ tSel = n; renderTurnos(); return; }
+  const g = tu.groups.map(x=>x.slice()); g[gi][g[gi].indexOf(tSel)] = n; g[gj][g[gj].indexOf(n)] = tSel;
+  const earlyOk = EARLY.every(k=>{ const i = g.findIndex(x=>x.includes(k)); return i===0 || i===1; }) && g[0].filter(k=>EARLY.includes(k)).length<2 && g[1].filter(k=>EARLY.includes(k)).length<2;
+  if (!validGroups(g)){ $("tMsg").textContent = `No se puede: ${tSel} y ${n} dejarían a dos hermanos en el mismo grupo.`; tSel=null; setTimeout(renderTurnos,2500); return; }
+  if (!earlyOk){ $("tMsg").textContent = "No se puede: " + EARLY.join(" y ") + " tienen que estar en los grupos 1 y 2, que terminan antes de que se vayan."; tSel=null; setTimeout(renderTurnos,2500); return; }
+  sync.label[KT] = `Intercambia a ${tSel} (grupo ${gi+1}) con ${n} (grupo ${gj+1})`;
+  tu = {...tu, groups:g, by: tu.fixed ? tu.by : ME.n}; tSel = null; renderTurnos();
+});
+renderTurnos();
+
+// ===== COMIDAS · PLANIFICACIÓN CHEFS, MENÚ Y LISTA DE LA COMPRA =====
+const SECS = ["Carne y pescado","Fruta y verdura","Lácteos y huevos","Panadería","Despensa","Congelados","Bebidas","Limpieza y menaje","Otros"];
+const UNITS = ["g","ml","ud"];
+const I = (n,q,u,s) => ({n,q,u,s});
+const RECIPES = {
+  "Pollo asado con patatas":[I("Pollo entero",.25,"ud","Carne y pescado"),I("Patatas",250,"g","Fruta y verdura"),I("Cebolla",.25,"ud","Fruta y verdura"),I("Limón",.1,"ud","Fruta y verdura"),I("Ajos (cabeza)",.1,"ud","Fruta y verdura"),I("Aceite de oliva",20,"ml","Despensa"),I("Vino blanco",15,"ml","Bebidas")],
+  "Barbacoa":[I("Longaniza",100,"g","Carne y pescado"),I("Morcilla",60,"g","Carne y pescado"),I("Chuletas",120,"g","Carne y pescado"),I("Pinchitos",60,"g","Carne y pescado"),I("Pan (barra)",.25,"ud","Panadería"),I("Alioli",15,"g","Despensa"),I("Carbón",150,"g","Otros")],
+  "Costillas de cerdo al horno":[I("Costillas de cerdo",300,"g","Carne y pescado"),I("Patatas",200,"g","Fruta y verdura"),I("Salsa barbacoa",20,"ml","Despensa"),I("Aceite de oliva",10,"ml","Despensa")],
+  "Arroz al horno":[I("Arroz",100,"g","Despensa"),I("Costilla de cerdo",100,"g","Carne y pescado"),I("Morcilla",.25,"ud","Carne y pescado"),I("Garbanzos cocidos",50,"g","Despensa"),I("Tomate",.25,"ud","Fruta y verdura"),I("Patatas",80,"g","Fruta y verdura"),I("Caldo de cocido",250,"ml","Despensa"),I("Aceite de oliva",15,"ml","Despensa")],
+  "Paella de pollo y verduras":[I("Arroz",100,"g","Despensa"),I("Pollo troceado",150,"g","Carne y pescado"),I("Judía verde",40,"g","Fruta y verdura"),I("Garrofón",20,"g","Fruta y verdura"),I("Tomate triturado",30,"g","Despensa"),I("Aceite de oliva",15,"ml","Despensa"),I("Colorante / azafrán",.3,"g","Despensa")],
+  "Migas":[I("Pan / sémola para migas",150,"g","Panadería"),I("Longaniza",70,"g","Carne y pescado"),I("Tocino",30,"g","Carne y pescado"),I("Aceite de oliva",25,"ml","Despensa"),I("Uvas o melón",100,"g","Fruta y verdura")],
+  "Fideuá":[I("Fideo grueso",100,"g","Despensa"),I("Sepia o calamar",80,"g","Carne y pescado"),I("Gambas",50,"g","Carne y pescado"),I("Tomate triturado",30,"g","Despensa"),I("Caldo de pescado",250,"ml","Despensa"),I("Alioli",15,"g","Despensa")],
+  "Pizzas":[I("Pizza",.4,"ud","Congelados")],
+  "Tortilla de patatas":[I("Huevos",1.5,"ud","Lácteos y huevos"),I("Patatas",150,"g","Fruta y verdura"),I("Cebolla",.15,"ud","Fruta y verdura"),I("Aceite de oliva",30,"ml","Despensa")],
+  "Embutidos y quesos":[I("Embutido variado",60,"g","Carne y pescado"),I("Queso",40,"g","Lácteos y huevos"),I("Pan (barra)",.2,"ud","Panadería")],
+  "Ensalada":[I("Lechuga",.15,"ud","Fruta y verdura"),I("Tomate",.3,"ud","Fruta y verdura"),I("Cebolla",.05,"ud","Fruta y verdura"),I("Atún (lata)",.2,"ud","Despensa"),I("Aceite de oliva",10,"ml","Despensa")],
+  "Caldo o consomé":[I("Caldo (brick)",300,"ml","Despensa"),I("Fideos finos",20,"g","Despensa"),I("Huevos",.25,"ud","Lácteos y huevos")],
+  "Pan":[I("Pan (barra)",.25,"ud","Panadería")],
+  "Fruta":[I("Mandarinas",150,"g","Fruta y verdura")],
+  "Bebida de la comida":[I("Agua (1,5 l)",.3,"ud","Bebidas"),I("Refrescos (2 l)",.15,"ud","Bebidas"),I("Cerveza (lata)",1,"ud","Bebidas"),I("Vino (botella)",.1,"ud","Bebidas")],
+  "Desayuno":[I("Leche",250,"ml","Lácteos y huevos"),I("Pan para tostar (barra)",.25,"ud","Panadería"),I("Tomate rallado",30,"g","Despensa"),I("Bollería",1,"ud","Panadería"),I("Cápsulas Dolce Gusto",.5,"ud","Despensa"),I("Cola Cao",15,"g","Despensa"),I("Zumo",150,"ml","Bebidas"),I("Jamón serrano",20,"g","Carne y pescado"),I("Aceite de oliva",10,"ml","Despensa")],
+  "Merienda":[I("Pan de sándwich (rebanadas)",2,"ud","Panadería"),I("Nocilla",20,"g","Despensa"),I("Bizcochitos",2,"ud","Panadería"),I("Croissants",1,"ud","Panadería"),I("Zumos / batidos (brick)",1,"ud","Bebidas")],
+  "Comunes de Nochevieja":[I("Uvas de la suerte",100,"g","Fruta y verdura"),I("Cava (botella)",.15,"ud","Bebidas"),I("Sidra (botella)",.1,"ud","Bebidas"),I("Vino (botella)",.15,"ud","Bebidas"),I("Cerveza (lata)",2,"ud","Bebidas"),I("Refrescos (2 l)",.25,"ud","Bebidas"),I("Agua (1,5 l)",.3,"ud","Bebidas"),I("Hielo (bolsa 2 kg)",.1,"ud","Bebidas"),I("Pan (barra)",.25,"ud","Panadería"),I("Cotillón (bolsa)",1,"ud","Otros")]
+};
+const cloneR = t => ({t, i:RECIPES[t].map(x=>({...x}))});
+// --- Planificación chefs (decisiones)
+const KCHEF = "nv26-chefs-v1";
+const OPTS = {pollo:"Asado de pollo con patatas (horno de leña)", bbq:"Barbacoa", otra:"Otra cosa"};
+const defChefs = () => ({c1:{op:"",txt:""}, n1:{txt:""}, c2:{op:"",txt:"",est:"pend"}});
+let chefs = ls.get(KCHEF) || defChefs();
+const decText = d => !d || !d.op ? "" : d.op==="otra" ? (d.txt||"Otra cosa (sin concretar)") : OPTS[d.op];
+function renderChefs(){
+  if (!$("chefs")) return;
+  const ed = can("comidas"), c = chefs;
+  const opSel = (k,d) => `<label for="ch-${k}">Elegid una opción</label><select id="ch-${k}" data-ch="${k}" data-f="op"><option value="">— Sin decidir —</option>${Object.entries(OPTS).map(([v,t])=>`<option value="${v}" ${d.op===v?"selected":""}>${t}</option>`).join("")}</select>
+    ${d.op==="otra"?`<input data-ch="${k}" data-f="txt" placeholder="¿Qué? Ej.: migas, arroz al horno…" value="${esc(d.txt||"")}">`:""}`;
+  const decBox = (txt, extra="") => txt ? `<div class="decision">✅ ${esc(txt)}${extra}</div>` : `<div class="decision pend">⏳ Sin decidir todavía${extra}</div>`;
+  const estTxt = {pend:"Pendiente de confirmar con las familias", si:"Sí, nos quedamos a comer", no:"No, nos vamos antes de comer"};
+  $("chefs").innerHTML = `
+    <div class="chef nv"><div class="chef-h"><span class="when">31 dic · noche</span><h3>Cena de Nochevieja</h3></div>
+      <div class="decision">🎉 Cada familia lleva una cosa para la cena.<small>Bebidas y extras comunes (cava, uvas, hielo, pan, cotillón…) se compran entre todos.</small></div>
+      <p class="links" style="margin:0">→ <a href="#comidas" data-go="c-quien">Quién lleva qué</a> · <a href="#comidas" data-go="c-menu">Lo común, en Menú y compra</a></p></div>
+    <div class="chef"><div class="chef-h"><span class="when">1 ene · mediodía</span><h3>Comida de Año Nuevo</h3></div>
+      ${decBox(decText(c.c1))}${ed?opSel("c1",c.c1):""}</div>
+    <div class="chef"><div class="chef-h"><span class="when">1 ene · noche</span><h3>Cena</h3></div>
+      ${decBox(c.n1.txt)}${ed?`<label for="ch-n1">¿Qué cenamos?</label><textarea id="ch-n1" data-ch="n1" data-f="txt" rows="2" placeholder="Ej.: pizzas, tortillas, embutidos y ensaladas">${esc(c.n1.txt||"")}</textarea>`:""}</div>
+    <div class="chef"><div class="chef-h"><span class="when">2 ene · mediodía</span><h3>Comida de despedida</h3></div>
+      ${c.c2.est==="no" ? `<div class="decision">🚗 ${estTxt.no}</div>` : decBox(decText(c.c2), `<small>${estTxt[c.c2.est||"pend"]}</small>`)}
+      ${ed?`<label for="ch-c2e">¿Comemos el día 2?</label><select id="ch-c2e" data-ch="c2" data-f="est">${Object.entries(estTxt).map(([v,t])=>`<option value="${v}" ${c.c2.est===v?"selected":""}>${t}</option>`).join("")}</select>${c.c2.est!=="no"?opSel("c2",c.c2):""}`:""}</div>
+    <div class="chef"><div class="chef-h"><span class="when">Todos los días</span><h3>Desayunos y meriendas</h3></div>
+      <div class="decision">🥐 Comunes para todos: 2 desayunos (1 y 2 ene) y 2 meriendas (31 y 1).<small>Se gestionan en Menú y compra.</small></div>
+      <p class="links" style="margin:0">→ <a href="#comidas" data-go="c-menu">Ver en Menú y compra</a></p></div>`;
+  ls.set(KCHEF, chefs);
+}
+$("chefs").addEventListener("change", e=>{ const t = e.target; if (!t.dataset.ch || !can("comidas")) return;
+  chefs[t.dataset.ch][t.dataset.f] = t.value.trim ? (t.dataset.f==="txt" ? t.value : t.value) : t.value; renderChefs(); renderMenu(); });
+document.addEventListener("click", e=>{ const a = e.target.closest("[data-go]"); if (!a) return;
+  const b = document.querySelector(`.st[data-p="${a.dataset.go}"]`); if (b) setTimeout(()=>{ b.click(); window.scrollTo(0,0); }, 0); });
+// --- Menú y compra (bloques)
+const KMENU = "nv26-menu-v2", KBUY = "nv26-compra-v1";
+const nNight = night => cs.fams.filter(f=>f[night]).reduce((s,f)=>s+f.p,0) + 1; // +1 el abuelo
+const BLOCKS = [
+  {id:"dm", t:"Desayunos y meriendas", w:"Todos los días", note:"2 desayunos (1 y 2 ene) y 2 meriendas (31 y 1): el número son raciones de cada uno.", auto:()=>nNight("d1")+nNight("d2"), unit:"raciones"},
+  {id:"nv", t:"Nochevieja: bebidas y extras comunes", w:"31 dic · noche", note:"Lo que se compra entre todos para la cena. Los platos los lleva cada familia.", auto:()=>nNight("d1"), unit:"personas"},
+  {id:"c1", t:"Comida de Año Nuevo", w:"1 ene · mediodía", auto:()=>nNight("d2"), unit:"personas", dec:()=>decText(chefs.c1), rec:()=>({pollo:"Pollo asado con patatas",bbq:"Barbacoa"})[chefs.c1.op]},
+  {id:"n1", t:"Cena", w:"1 ene · noche", auto:()=>nNight("d2"), unit:"personas", dec:()=>chefs.n1.txt, sug:["Pizzas","Tortilla de patatas","Embutidos y quesos","Ensalada"]},
+  {id:"c2", t:"Comida de despedida", w:"2 ene · mediodía", auto:()=>nNight("d2"), unit:"personas", dec:()=>decText(chefs.c2), rec:()=>({pollo:"Pollo asado con patatas",bbq:"Barbacoa"})[chefs.c2.op], excl:()=>chefs.c2.est==="no", pend:()=>chefs.c2.est!=="si"}
+];
+const defMenu = () => ({b:{dm:{p:null,on:true,d:[cloneR("Desayuno"),cloneR("Merienda")]}, nv:{p:null,on:true,d:[cloneR("Comunes de Nochevieja")]}, c1:{p:null,on:true,d:[]}, n1:{p:null,on:true,d:[]}, c2:{p:null,on:true,d:[]}}});
+let menu = ls.get(KMENU) || defMenu();
+let buy = ls.get(KBUY) || {};
+var menuReady = false, hideOk = false;
+const openDish = new Set();
+document.addEventListener("toggle", e=>{ const d = e.target; if (!d.dataset || !d.dataset.od) return;
+  d.open ? openDish.add(d.dataset.od) : openDish.delete(d.dataset.od);
+  const s = d.querySelector("summary"); if (s) s.textContent = s.textContent.replace(/^(Ver|Ocultar)/, d.open?"Ocultar":"Ver"); }, true);
+const blk = id => (menu.b[id] = menu.b[id] || {p:null,on:true,d:[]});
+const peopleOf = B => { const v = blk(B.id).p; return (v===null||v===undefined||v==="") ? B.auto() : +v; };
+const inList = B => blk(B.id).on && !(B.excl && B.excl());
+const nice = (q,u) => {
+  if (u==="g") return q>=1000 ? `${(Math.ceil(q/100)/10).toLocaleString("es-ES")} kg` : `${Math.ceil(q/10)*10} g`;
+  if (u==="ml") return q>=1000 ? `${(Math.ceil(q/100)/10).toLocaleString("es-ES")} l` : `${Math.ceil(q/10)*10} ml`;
+  return `${Math.ceil(q - 1e-9)} ud`;
+};
+function buyItems(){
+  const map = {};
+  BLOCKS.forEach(B=>{ if (!inList(B)) return; const n = peopleOf(B);
+    blk(B.id).d.forEach(d=>d.i.forEach(x=>{ if (!x.n || !(+x.q>0)) return; const k = x.n.trim().toLowerCase()+"|"+x.u;
+      (map[k] = map[k] || {n:x.n.trim(), u:x.u, s:x.s, q:0, from:new Set()}); map[k].q += (+x.q)*n; map[k].from.add(B.t); })); });
+  return Object.entries(map).map(([k,v])=>({k,...v,from:[...v.from]})).sort((a,b)=>SECS.indexOf(a.s)-SECS.indexOf(b.s) || a.n.localeCompare(b.n,"es"));
+}
+function renderMenu(){
+  if (!menuReady || !$("menus")) return;
+  const ed = can("comidas");
+  const secOpts = s => SECS.map(x=>`<option ${x===s?"selected":""}>${x}</option>`).join("");
+  const unitOpts = u => UNITS.map(x=>`<option ${x===u?"selected":""}>${x}</option>`).join("");
+  $("menus").innerHTML = BLOCKS.map(B=>{ const m = blk(B.id), n = peopleOf(B), auto = m.p===null||m.p===undefined||m.p==="", ex = B.excl && B.excl();
+    const dec = B.dec ? B.dec() : null, rec = B.rec ? B.rec() : null;
+    const dishes = m.d.map((d,j)=>`<div class="dish"><div class="dish-h">${ed?`<input class="dname" data-b="${B.id}" data-dj="${j}" data-f="t" value="${esc(d.t)}">`:`<b>${esc(d.t)}</b>`}
+        ${ed?`<button type="button" class="mini" data-deld="${B.id}:${j}">Quitar</button>`:""}</div>
+      <details class="ingd" data-od="${B.id}:${j}" ${openDish.has(B.id+":"+j)?"open":""}><summary>${openDish.has(B.id+":"+j)?"Ocultar":"Ver"} ingredientes (${d.i.length})</summary>
+      ${ed?`<div class="ing head"><span>Ingrediente</span><span>Por persona</span><span>Unidad</span><span>Sección</span><span style="text-align:right">Total</span><span></span></div>`:""}
+      ${d.i.map((x,k)=> ed
+        ? `<div class="ing"><input class="n" data-b="${B.id}" data-dj="${j}" data-ik="${k}" data-f="n" value="${esc(x.n)}" placeholder="Ingrediente" aria-label="Ingrediente">
+            <input class="q" type="number" step="any" min="0" data-b="${B.id}" data-dj="${j}" data-ik="${k}" data-f="q" value="${x.q}" aria-label="Cantidad por persona">
+            <select class="u" data-b="${B.id}" data-dj="${j}" data-ik="${k}" data-f="u" aria-label="Unidad">${unitOpts(x.u)}</select>
+            <select class="s" data-b="${B.id}" data-dj="${j}" data-ik="${k}" data-f="s" aria-label="Sección">${secOpts(x.s)}</select>
+            <span class="tot">${nice((+x.q||0)*n,x.u)}</span>
+            <button type="button" class="mini x" data-deli="${B.id}:${j}:${k}" aria-label="Quitar ingrediente">✕</button></div>`
+        : `<div class="ing ro"><span>${esc(x.n)}</span><span class="pp">${(+x.q).toLocaleString("es-ES")} ${x.u}/pers.</span><span class="tot">${nice((+x.q||0)*n,x.u)}</span></div>`).join("")}
+      ${ed?`<button type="button" class="mini" style="margin-top:6px" data-addi="${B.id}:${j}">+ Ingrediente</button>`:""}</details></div>`).join("");
+    return `<div class="mblock ${ex||!m.on?"excl":""}"><div class="mblock-h"><span class="when">${B.w}</span><h3>${B.t}</h3>
+      <span class="ppl">${ed&&!ex?`<input type="number" min="0" data-pp="${B.id}" value="${n}" aria-label="${B.unit}"> ${B.unit} ${auto?"<small>(automático)</small>":`<button type="button" class="mini" data-ppauto="${B.id}">automático</button>`}`:`<b>${n}</b> ${B.unit}`}</span>
+      ${ex?"":`<label class="sw"><input type="checkbox" data-on="${B.id}" ${m.on?"checked":""} ${ed?"":"disabled"}> En la lista de la compra</label>`}</div>
+      ${B.note?`<p class="dec">${B.note}</p>`:""}
+      ${B.dec?`<p class="dec">Decisión de los chefs: <b>${dec?esc(dec):"sin decidir"}</b>${B.pend&&B.pend()&&!ex?" · ⏳ pendiente de confirmar si comemos":""}</p>`:""}
+      ${ex?`<p class="note" style="margin:0">El día 2 no se come en la casa: no entra en la lista.</p>`:`
+      ${dishes || `<p class="note" style="margin:0">Todavía sin platos.</p>`}
+      ${ed?`<div class="addrow">
+        ${rec && !m.d.some(d=>d.t===rec)?`<button type="button" class="btn" data-userec="${B.id}:${esc(rec)}">Usar receta: ${esc(rec)}</button>`:""}
+        ${(B.sug||[]).filter(s=>!m.d.some(d=>d.t===s)).map(s=>`<button type="button" class="mini" data-userec="${B.id}:${esc(s)}">+ ${esc(s)}</button>`).join("")}
+        <select data-recipe="${B.id}"><option value="">+ Añadir plato…</option>${Object.keys(RECIPES).map(r=>`<option>${r}</option>`).join("")}<option value="__new">Plato nuevo (en blanco)</option></select></div>`:""}`}
+    </div>`; }).join("");
+  renderBuy();
+  ls.set(KMENU, menu);
+}
+const dishOf = el => blk(el.dataset.b).d[+el.dataset.dj];
+$("menus").addEventListener("change", e=>{
+  const t = e.target; if (!can("comidas")) return;
+  if (t.dataset.recipe!==undefined){ const r = t.value; if (!r) return;
+    blk(t.dataset.recipe).d.push(r==="__new" ? {t:"Plato nuevo", i:[I("",0,"g","Otros")]} : cloneR(r)); renderMenu(); return; }
+  if (t.dataset.on!==undefined){ blk(t.dataset.on).on = t.checked; renderMenu(); return; }
+  if (t.dataset.pp!==undefined){ blk(t.dataset.pp).p = t.value===""?null:Math.max(0,Math.round(+t.value)); renderMenu(); return; }
+  if (t.dataset.f){ const d = dishOf(t);
+    if (t.dataset.f==="t") d.t = t.value.trim() || "Plato";
+    else { const x = d.i[+t.dataset.ik]; x[t.dataset.f] = t.dataset.f==="q" ? Math.max(0,+t.value||0) : t.value;
+      if (t.dataset.f==="s") Object.values(menu.b).forEach(b=>b.d.forEach(dd=>dd.i.forEach(y=>{ if (y.n.trim().toLowerCase()===x.n.trim().toLowerCase()) y.s = x.s; }))); }
+    renderMenu(); }
+});
+$("menus").addEventListener("click", e=>{
+  const t = e.target.closest("button"); if (!t || !can("comidas")) return;
+  if (t.dataset.deld){ const [b,j] = t.dataset.deld.split(":"); blk(b).d.splice(+j,1); renderMenu(); }
+  else if (t.dataset.deli){ const [b,j,k] = t.dataset.deli.split(":"); blk(b).d[+j].i.splice(+k,1); renderMenu(); }
+  else if (t.dataset.addi){ const [b,j] = t.dataset.addi.split(":"); blk(b).d[+j].i.push(I("",0,"g","Otros")); openDish.add(b+":"+j); renderMenu(); }
+  else if (t.dataset.ppauto!==undefined){ blk(t.dataset.ppauto).p = null; renderMenu(); }
+  else if (t.dataset.userec){ const i = t.dataset.userec.indexOf(":"), b = t.dataset.userec.slice(0,i), r = t.dataset.userec.slice(i+1); if (RECIPES[r]){ blk(b).d.push(cloneR(r)); renderMenu(); } }
+});
+// lista de la compra: lo calculado + los cambios a mano (nombre, cantidad, sección), artículos añadidos y quitados
+function finalItems(){
+  const auto = buyItems().map(x=>{ const o = buy[x.k] || {};
+    return {k:x.k, auto:true, calc:nice(x.q,x.u), n:o.n||x.n, q:o.q||nice(x.q,x.u), s:o.s||x.s, from:x.from, ok:!!o.ok, who:o.who||"", hid:!!o.hid, edited:!!(o.n||o.q||o.s)}; });
+  const extra = Object.entries(buy).filter(([k,v])=>k.startsWith("x:") && v && v.n).map(([k,v])=>({k, auto:false, n:v.n, q:v.q||"", s:v.s||"Otros", from:["Añadido a mano"], ok:!!v.ok, who:v.who||"", hid:false, edited:false}));
+  const ord = s => { const i = SECS.indexOf(s); return i<0 ? 99 : i; };
+  return auto.concat(extra).sort((a,b)=>ord(a.s)-ord(b.s) || a.n.localeCompare(b.n,"es"));
+}
+let buyEdit = null;
+function renderBuy(){
+  if (!menuReady || !$("buyList")) return;
+  const ed = can("comidas");
+  const all = finalItems(), items = all.filter(x=>!x.hid), hidden = all.filter(x=>x.hid);
+  const famOpts = sel => `<option value="">¿Quién lo compra?</option>` + cs.fams.map(f=>`<option ${f.n===sel?"selected":""}>${esc(f.n)}</option>`).join("");
+  const secOpts = s => SECS.map(x=>`<option ${x===s?"selected":""}>${x}</option>`).join("");
+  const done = items.filter(x=>x.ok).length;
+  $("buyCount").textContent = items.length ? `${done}/${items.length}` : "";
+  let html = "", last = null;
+  items.forEach(x=>{ if (x.s!==last){ if (last!==null) html += "</ul>"; html += `<div class="bsec">${esc(x.s)}</div><ul>`; last = x.s; }
+    const k = esc(x.k);
+    if (ed && buyEdit===x.k){
+      html += `<li class="bedit"><div class="bef">
+        <label>Artículo<input data-be="n" value="${esc(x.n)}"></label>
+        <label>Cantidad<input data-be="q" value="${esc(x.q)}" placeholder="Ej.: 3 botes, 2 paquetes"></label>
+        <label>Sección<select data-be="s">${secOpts(x.s)}</select></label></div>
+        ${x.auto?`<small>Calculado: ${esc(x.calc)} · ${x.from.map(esc).join(" · ")}</small>`:""}
+        <div class="bea"><button type="button" class="btn primary" data-bsave="${k}">Guardar</button>
+        ${x.auto && x.edited?`<button type="button" class="btn" data-breset="${k}">Volver a lo calculado</button>`:""}
+        <button type="button" class="btn" data-bdel="${k}">Quitar de la lista</button>
+        <button type="button" class="btn" data-bcancel="1">Cancelar</button></div></li>`;
+      return; }
+    html += `<li class="${x.ok?"ok":""}"><input type="checkbox" data-bk="${k}" ${x.ok?"checked":""} aria-label="Comprado">
+      <span>${esc(x.n)}<small>${x.from.map(esc).join(" · ")}${x.edited?` · ✎ cambiado (calculado: ${esc(x.calc)})`:""}</small></span>
+      <span class="bq">${esc(x.q)}${ed?` <button type="button" class="bpen" data-bed="${k}" aria-label="Editar ${esc(x.n)}">✎</button>`:""}</span>
+      <select data-bw="${k}">${famOpts(x.who)}</select></li>`; });
+  if (last!==null) html += "</ul>";
+  if (ed) html += `<form class="badd" id="bAdd"><b>+ Añadir artículo</b>
+      <input id="baN" placeholder="Artículo (ej.: servilletas)" required><input id="baQ" placeholder="Cantidad (ej.: 2 paquetes)">
+      <select id="baS">${secOpts("Otros")}</select><button class="btn primary" type="submit">Añadir</button></form>`;
+  if (hidden.length) html += `<p class="bhid">Quitados de la lista: ${hidden.map(x=>`${esc(x.n)}${ed?` <button type="button" class="bpen" data-brest="${esc(x.k)}">volver a poner</button>`:""}`).join(" · ")}</p>`;
+  $("buyList").innerHTML = html || `<p class="note" style="color:#cfe0d6">Todavía no hay nada en la lista.</p>`;
+  $("compraBox").classList.toggle("hide-ok", hideOk);
+  $("buyHide").textContent = hideOk ? "Mostrar lo comprado" : "Ocultar lo comprado";
+  ls.set(KBUY, buy);
+}
+const bset = (k,o) => { buy[k] = {...(buy[k]||{}), ...o}; Object.keys(buy[k]).forEach(f=>{ if (buy[k][f]===undefined || buy[k][f]==="") delete buy[k][f]; }); };
+$("buyList").addEventListener("change", e=>{
+  const t = e.target;
+  if (t.dataset.bk!==undefined){ bset(t.dataset.bk,{ok:t.checked||undefined}); renderBuy(); }
+  else if (t.dataset.bw!==undefined){ bset(t.dataset.bw,{who:t.value}); renderBuy(); }
+});
+$("buyList").addEventListener("click", e=>{
+  const t = e.target.closest("button"); if (!t) return;
+  if (!can("comidas")) return;
+  if (t.dataset.bed){ buyEdit = t.dataset.bed; renderBuy(); const i = $("buyList").querySelector('[data-be="q"]'); if (i) i.focus(); }
+  else if (t.dataset.bcancel){ buyEdit = null; renderBuy(); }
+  else if (t.dataset.bsave){ const li = t.closest("li"), k = t.dataset.bsave, v = f => li.querySelector(`[data-be="${f}"]`).value.trim();
+    const x = finalItems().find(i=>i.k===k);
+    if (k.startsWith("x:")) bset(k,{n:v("n")||x.n, q:v("q"), s:v("s")});
+    else bset(k,{n: v("n")&&v("n")!==buyItems().find(i=>i.k===k)?.n ? v("n") : undefined, q: v("q")&&v("q")!==x.calc ? v("q") : undefined, s: v("s")!==(buyItems().find(i=>i.k===k)||{}).s ? v("s") : undefined});
+    buyEdit = null; renderBuy(); }
+  else if (t.dataset.breset){ const k = t.dataset.breset; bset(k,{n:undefined,q:undefined,s:undefined}); buyEdit = null; renderBuy(); }
+  else if (t.dataset.bdel){ const k = t.dataset.bdel; if (k.startsWith("x:")) delete buy[k]; else bset(k,{hid:true}); buyEdit = null; renderBuy(); }
+  else if (t.dataset.brest){ bset(t.dataset.brest,{hid:undefined}); renderBuy(); }
+});
+$("buyList").addEventListener("submit", e=>{ if (e.target.id!=="bAdd") return; e.preventDefault(); if (!can("comidas")) return;
+  const n = $("baN").value.trim(); if (!n) return;
+  buy["x:"+Date.now().toString(36)] = {n, q:$("baQ").value.trim(), s:$("baS").value}; renderBuy(); });
+$("buyHide").addEventListener("click", ()=>{ hideOk = !hideOk; renderBuy(); });
+$("buyCopy").addEventListener("click", ()=>{ const b = $("buyCopy");
+  const items = finalItems().filter(x=>!x.hid); let txt = "🛒 Lista de la compra · Nochevieja 2026\n", last = null;
+  items.forEach(x=>{ if (x.s!==last){ txt += `\n*${x.s}*\n`; last = x.s; } txt += `${x.ok?"✅":"⬜"} ${x.n}: ${x.q}${x.who?` (${x.who})`:""}\n`; });
+  navigator.clipboard.writeText(txt).then(()=>{ b.textContent="Copiada"; setTimeout(()=>b.textContent="Copiar lista",1500); }).catch(()=>{ b.textContent="No se pudo copiar"; });
+});
+menuReady = true; renderChefs(); renderMenu();
+
+// ===== CONEXIÓN DE DATOS COMPARTIDOS =====
+function setMode(m){
+  const st=$("syncSt"), note=$("syncNote");
+  const M={ok:["● Compartido","ok","Todo lo que apuntéis aquí lo ven al momento todos los organizadores."],
+    ro:["Solo lectura","ro","Puedes ver los datos de todos, pero no cambiarlos. Pide al administrador que lo revise."],
+    loc:["Solo en este navegador","loc","Sin conexión a los datos compartidos: lo que cambies se queda solo en este navegador."],
+    full:["Sin espacio","ro","No queda espacio para más datos compartidos."],
+    wait:["Conectando…","loc","Conectando con los datos compartidos…"]}[m];
+  st.textContent=M[0]; st.className="sync "+M[1]; note.textContent=M[2];
+  document.body.classList.toggle("ro-mode", m==="ro");
+}
+Object.assign(sync.apply,{
+  [KC]: v=>{ cs=v; $("cTotal").value=cs.total; renderCasa(); },
+  [KG]: v=>{ gs=Array.isArray(v)?v:[]; renderGastos(); },
+  [KX]: v=>{ done=v||{}; if(lastTot) renderCuentas(lastTot); },
+  [KH]: v=>{ asg=(v&&typeof v==="object"&&!Array.isArray(v))?v:{}; renderPlano(); },
+  [KP]: v=>{ plan=fixPlan(v); renderPlan(); },
+  [KM]: v=>{ ms=Array.isArray(v)?v:[]; renderMeals(); },
+  [KD]: v=>{ deco=Array.isArray(v)?v:[]; renderDeco(); },
+  [KT]: v=>{ tu=(v&&typeof v==="object")?v:defTurnos(); tSel=null; renderTurnos(); },
+  [KMENU]: v=>{ menu=(v&&v.b&&typeof v.b==="object")?v:defMenu(); renderMenu(); },
+  [KCHEF]: v=>{ chefs=(v&&v.c1&&v.n1&&v.c2)?v:defChefs(); renderChefs(); renderMenu(); },
+  [KBUY]: v=>{ buy=(v&&typeof v==="object"&&!Array.isArray(v))?v:{}; renderBuy(); }
+});
+setMode("wait");
+(async()=>{
+  let db=null, user=null;
+  if(window.FIREBASE_CONFIG && window.firebase){
+    try{ if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG); db = firebase.firestore(); }catch(e){ db=null; }
+  } else {
+    try{ [db,user]=await Promise.all([claude.use("db"),claude.use("user")]); }catch(e){}
+  }
+  if(!db){ setMode("loc"); return; }
+  sync.db=db;
+  let w=null; try{ w=user? await user.can("data.write") : null; }catch(e){}
+  sync.canWrite = w!==false;
+  setMode(sync.canWrite?"ok":"ro");
+  if (logWanted) startLog();
+  const timer=setTimeout(()=>{ $("syncNote").textContent="Los datos compartidos tardan en llegar; puede que lo que ves no esté al día."; },10000);
+  Object.keys(sync.apply).forEach(k=>{
+    db.doc("shared/"+k).onSnapshot(snap=>{
+      if(!snap.metadata.fromCache) clearTimeout(timer);
+      sync.ready[k]=true;
+      if(!snap.exists) return;
+      if(sync.pend[k]!==undefined) return; // hay un cambio nuestro por enviar
+      const d=snap.data(), j = d && typeof d.j==="string" ? d.j : JSON.stringify(d&&d.v);
+      if(j===undefined || j===sync.remote[k]) return;
+      sync.remote[k]=j;
+      try{ sync.apply[k](JSON.parse(j)); }catch(e){}
+      if (logOn) renderLog();
+    }, e=>{ clearTimeout(timer); if(e&&e.code==="revoked") setMode("loc"); });
+  });
+})();
+
+// navegación
+const VIEWS = ["inicio","organizacion","planificacion","comidas","money","registro"];
+const VNAME = {inicio:"",organizacion:"Organización",planificacion:"Planificación",comidas:"Comidas",money:"Money",registro:"Registro"};
+const topH = document.querySelector("header.top");
+const closeMenu = () => { topH.classList.remove("open"); $("menuBtn").setAttribute("aria-expanded", false); };
+$("menuBtn").addEventListener("click", ()=>{ const o = topH.classList.toggle("open"); $("menuBtn").setAttribute("aria-expanded", o); });
+$("topMenu").addEventListener("click", e=>{ if (e.target.closest("a")) closeMenu(); });
+document.addEventListener("click", e=>{ if (!e.target.closest("header.top")) closeMenu(); });
+const show = () => {
+  let v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "inicio";
+  if (v==="registro" && !can("log")) v = "inicio";
+  $("curView").textContent = VNAME[v] ? "· " + VNAME[v] : "";
+  VIEWS.forEach(x=>document.getElementById("v-"+x).hidden = x!==v);
+  document.querySelectorAll("nav a").forEach(a=>a.dataset.v===v ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+  window.scrollTo(0,0);
+};
+window.addEventListener("hashchange", show);
+
+// acceso
+const lock = document.getElementById("lock"), app = document.getElementById("app");
+$("who").innerHTML = `<option value="">¿Quién eres?</option>` + FAM.map(f=>`<optgroup label="${esc(f.n)}">${f.m.map(n=>`<option>${esc(n)}</option>`).join("")}</optgroup>`).join("");
+function applyRole(){
+  ["money","pagado","camas","comidas","log"].forEach(c=>document.body.classList.toggle("can-"+c, can(c)));
+  $("meChip").textContent = ME ? `${ME.n} · ${ROLES[ME.r].n}` : "";
+  document.querySelectorAll("[data-v=registro]").forEach(a=>a.hidden = !can("log"));
+  renderPayers(); renderPlano(); renderMeals(); renderTurnos(); renderChefs(); renderMenu(); if (lastTot) renderCuentas(lastTot);
+  if (can("log")) startLog();
+}
+const open = () => { lock.hidden = true; app.hidden = false; applyRole(); show(); };
+try{ const s = JSON.parse(localStorage.getItem("nv26-login")); if (s && ROLES[s.r] && PERSONS.some(p=>p.n===s.n)) { ME = s; open(); } }catch(e){}
+async function pwHash(pw, role){
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({name:"PBKDF2", hash:"SHA-256", salt:enc.encode("nv26-casa-escondida:"+role), iterations:150000}, key, 256);
+  return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function roleFor(v){
+  if (!v) return null;
+  for (const k of Object.keys(ROLES)) { if (await pwHash(v, k) === ROLES[k].pwh) return k; }
+  return null;
+}
+document.getElementById("lockform").addEventListener("submit", async e => {
+  e.preventDefault();
+  const who = $("who").value, v = $("pw").value.trim().toLowerCase();
+  const r = await roleFor(v);
+  if (!who) { $("err").textContent = "Elige tu nombre"; return; }
+  if (!r) { $("err").textContent = "Contraseña incorrecta"; return; }
+  ME = {n:who, r}; try{ localStorage.setItem("nv26-login", JSON.stringify(ME)); }catch(e){}
+  $("err").textContent = ""; $("pw").value = ""; open();
+});
+document.getElementById("out").addEventListener("click", () => {
+  try{ localStorage.removeItem("nv26-login"); }catch(e){}
+  ME = null; app.hidden = true; lock.hidden = false; $("pw").value = ""; applyRole();
+});
+});
+</script>
+</body>
+</html>

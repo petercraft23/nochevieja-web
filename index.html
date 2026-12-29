@@ -136,10 +136,12 @@ tfoot td{font-weight:800;border-bottom:0}
 .recu{margin-top:22px;border:2px dashed var(--gold)}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px}
 .rgrid ul{list-style:none;margin:6px 0 0;padding:0}
-.rgrid li{padding:3px 0 3px 24px;position:relative}
-.rgrid li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:14px;border:2px solid var(--muted);border-radius:4px}
-.rgrid li.done{color:var(--muted);text-decoration:line-through}
-.rgrid li.done::before{content:"✓";border-color:#2fb36d;color:#2fb36d;font-size:12px;line-height:12px;text-align:center;font-weight:800}
+.rgrid li{padding:2px 0}
+.rgrid li label{display:inline-flex;align-items:center;gap:8px;min-height:34px;cursor:pointer}
+.rgrid li input{width:20px;height:20px;accent-color:#2fb36d;margin:0;flex:none}
+.rgrid li input:disabled{cursor:default}
+.rgrid li.done span{color:var(--muted);text-decoration:line-through}
+.rgrid .rauto{font-size:11px;color:#2fb36d;font-weight:700}
 .mideas{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px}
 .mideas>span{font-size:14px;font-weight:700;color:var(--muted);margin-inline-end:4px}
 .mideas button{font-size:13px;border:1px dashed var(--line);background:light-dark(#fffaf0,#1c2f27);color:var(--ink);border-radius:999px;padding:5px 11px;min-height:32px;cursor:default}
@@ -1045,7 +1047,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 16px}
     </div>
     <div class="box recu">
       <h3>🛒 Que no se nos olvide</h3>
-      <p class="note" style="margin-top:0">Cosas que se suelen olvidar. Se marcan con ✓ solas cuando aparece un gasto con ese nombre.</p>
+      <p class="note" style="margin-top:0">Cosas que se suelen olvidar. Se marcan solas cuando aparece un gasto con ese nombre, y también podéis marcarlas a mano si ya están compradas (por ejemplo, dentro de "compras varias").</p>
       <div class="rgrid" id="gRecu"></div>
     </div>
   </section>
@@ -1142,7 +1144,7 @@ const ls = {get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 // ===== DATOS COMPARTIDOS =====
 // Cada bloque (casa, gastos, comidas…) es un documento "shared/<clave>" con {v: datos}.
 const sync = {db:null, canWrite:false, remote:{}, ready:{}, pend:{}, busy:{}, apply:{}, lastAct:0, prev:{}, label:{},
-  PERM:{"nv26-casa-v2":"money","nv26-gastos-v1":"money","nv26-pagados-v1":"pagado","nv26-camas-v1":"camas","nv26-plan-v1":"plan","nv26-comidas-v1":"comidas","nv26-deco-v1":"deco","nv26-turnos-v1":"turnos","nv26-menu-v2":"comidas","nv26-compra-v1":"plan","nv26-chefs-v1":"comidas"},
+  PERM:{"nv26-casa-v2":"money","nv26-gastos-v1":"money","nv26-pagados-v1":"pagado","nv26-camas-v1":"camas","nv26-plan-v1":"plan","nv26-comidas-v1":"comidas","nv26-deco-v1":"deco","nv26-turnos-v1":"turnos","nv26-menu-v2":"comidas","nv26-compra-v1":"plan","nv26-chefs-v1":"comidas","nv26-recu-v1":"plan"},
   push(k,j){
     if(!this.db || !this.canWrite || !this.ready[k] || this.remote[k]===j) return;
     if(!ME || !can(this.PERM[k])) return;            // tu nivel no permite cambiar este apartado
@@ -1171,9 +1173,9 @@ const sync = {db:null, canWrite:false, remote:{}, ready:{}, pend:{}, busy:{}, ap
 };
 // valores de inicio de cada apartado (para comparar el primer cambio)
 function defJ(k){ try{ const v = {"nv26-casa-v2":()=>defCasa(),"nv26-gastos-v1":()=>[],"nv26-pagados-v1":()=>({}),"nv26-camas-v1":()=>defCamas(),
-  "nv26-plan-v1":()=>defPlan(),"nv26-comidas-v1":()=>MEALS.map(()=>[]),"nv26-deco-v1":()=>[],"nv26-turnos-v1":()=>defTurnos(),"nv26-menu-v2":()=>defMenu(),"nv26-compra-v1":()=>({}),"nv26-chefs-v1":()=>defChefs()}[k]; return v ? JSON.stringify(v(),strip) : null; }catch(e){ return null; } }
+  "nv26-plan-v1":()=>defPlan(),"nv26-comidas-v1":()=>MEALS.map(()=>[]),"nv26-deco-v1":()=>[],"nv26-turnos-v1":()=>defTurnos(),"nv26-menu-v2":()=>defMenu(),"nv26-compra-v1":()=>({}),"nv26-chefs-v1":()=>defChefs(),"nv26-recu-v1":()=>({})}[k]; return v ? JSON.stringify(v(),strip) : null; }catch(e){ return null; } }
 // ===== REGISTRO DE CAMBIOS: describe en una frase qué ha cambiado =====
-const SECT = {"nv26-casa-v2":"La casa","nv26-gastos-v1":"Gastos de fiesta","nv26-pagados-v1":"Pagos","nv26-camas-v1":"Camas","nv26-plan-v1":"Planificación","nv26-comidas-v1":"Comidas","nv26-deco-v1":"Decoración","nv26-turnos-v1":"Turnos","nv26-menu-v2":"Menú","nv26-compra-v1":"Compra","nv26-chefs-v1":"Chefs"};
+const SECT = {"nv26-casa-v2":"La casa","nv26-gastos-v1":"Gastos de fiesta","nv26-pagados-v1":"Pagos","nv26-camas-v1":"Camas","nv26-plan-v1":"Planificación","nv26-comidas-v1":"Comidas","nv26-deco-v1":"Decoración","nv26-turnos-v1":"Turnos","nv26-menu-v2":"Menú","nv26-compra-v1":"Compra","nv26-chefs-v1":"Chefs","nv26-recu-v1":"Que no se nos olvide"};
 function summarize(k, pj, nj){
   let P, N; try{ P = pj ? JSON.parse(pj) : null; N = JSON.parse(nj); }catch(e){ return "Cambios en "+(SECT[k]||k); }
   const out = [], J = x => JSON.stringify(x);
@@ -1191,6 +1193,8 @@ function summarize(k, pj, nj){
       if (a.length===b.length && a.every(x=>b.includes(x)) && J((P||{})[r.id]||[])!==J((N||{})[r.id]||[])) out.push(`cambia el orden de las plazas en ${r.n}`); });
   else if (k==="nv26-pagados-v1"){ const a = Object.keys(P||{}), b = Object.keys(N||{}); const nice = x=>x.replace("|"," · ").replace(/· (\d+)$/,(m,c)=>"· "+eur(c/100));
       b.filter(x=>!a.includes(x)).forEach(x=>out.push("marca pagado "+nice(x))); a.filter(x=>!b.includes(x)).forEach(x=>out.push("desmarca pagado "+nice(x))); }
+  else if (k==="nv26-recu-v1"){ const a = Object.keys(P||{}), b = Object.keys(N||{});
+      b.filter(x=>!a.includes(x)).forEach(x=>out.push(`marca como comprado «${x}»`)); a.filter(x=>!b.includes(x)).forEach(x=>out.push(`desmarca «${x}»`)); }
   else if (k==="nv26-casa-v2"){ P = P||{fams:[]};
       if (P.total!==N.total) out.push(`total de la casa ${eur(+P.total||0)} → ${eur(+N.total||0)}`);
       N.fams.forEach(f=>{ const o = (P.fams||[]).find(x=>x.n===f.n); if (!o){ out.push(`añade la familia ${f.n}`); return; }
@@ -1279,11 +1283,18 @@ const RECU = [
   ["Otros",["Juegos de mesa","Pilas","Alargadores","Bolsas de hielo / neveras portátiles"]]
 ];
 const nrm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const KR = "nv26-recu-v1";
+let recu = ls.get(KR) || {}; // artículos marcados a mano como comprados
 function renderRecu(){
   const t = gs.map(g=>nrm(g.c)).join(" | ");
   const hit = x => nrm(x).split(/[\s/()]+/).filter(w=>w.length>3 && !["para","plastico","papel","cocina"].includes(w)).some(w=>t.includes(w.replace(/s$/,"")));
-  $("gRecu").innerHTML = RECU.map(([g,items])=>`<div><b>${g}</b><ul>${items.map(x=>`<li class="${hit(x)?"done":""}">${esc(x)}</li>`).join("")}</ul></div>`).join("");
+  const ed = can("plan");
+  $("gRecu").innerHTML = RECU.map(([g,items])=>`<div><b>${g}</b><ul>${items.map(x=>{ const a = hit(x), m = !!recu[x], ok = a || m;
+    return `<li class="${ok?"done":""}"><label><input type="checkbox" data-rc="${esc(x)}" ${ok?"checked":""} ${a||!ed?"disabled":""}> <span>${esc(x)}</span></label>${a?` <small class="rauto">en gastos</small>`:""}</li>`; }).join("")}</ul></div>`).join("");
+  ls.set(KR, recu);
 }
+$("gRecu").addEventListener("change", e=>{ const t = e.target; if (t.dataset.rc===undefined || !can("plan")) return;
+  if (t.checked) recu[t.dataset.rc] = true; else delete recu[t.dataset.rc]; renderRecu(); });
 function renderGastos(){
   $("gRows").innerHTML = gs.map((g,i)=>`<tr><td>${esc(g.c)}</td><td>${esc(g.p)}</td><td class="n"><b>${eur(g.i)}</b></td><td class="n"><button type="button" class="x" data-g="${i}">Quitar</button></td></tr>`).join("");
   $("gFoot").innerHTML = gs.length ? `<tr><td>Total</td><td></td><td class="n">${eur(gs.reduce((s,g)=>s+g.i,0))}</td><td></td></tr>` : "";
@@ -2089,6 +2100,7 @@ Object.assign(sync.apply,{
   [KD]: v=>{ deco=Array.isArray(v)?v:[]; renderDeco(); },
   [KT]: v=>{ tu=(v&&typeof v==="object")?v:defTurnos(); tSel=null; renderTurnos(); },
   [KMENU]: v=>{ menu=(v&&v.b&&typeof v.b==="object")?v:defMenu(); renderMenu(); },
+  [KR]: v=>{ recu=(v&&typeof v==="object"&&!Array.isArray(v))?v:{}; renderRecu(); },
   [KCHEF]: v=>{ chefs=(v&&v.c1&&v.n1&&v.c2)?v:defChefs(); renderChefs(); renderMenu(); },
   [KBUY]: v=>{ buy=(v&&typeof v==="object"&&!Array.isArray(v))?v:{}; renderBuy(); }
 });
@@ -2147,7 +2159,7 @@ function applyRole(){
   ["money","pagado","camas","comidas","log"].forEach(c=>document.body.classList.toggle("can-"+c, can(c)));
   $("meChip").textContent = ME ? `${ME.n} · ${ROLES[ME.r].n}` : "";
   document.querySelectorAll("[data-v=registro]").forEach(a=>a.hidden = !can("log"));
-  renderPayers(); renderPlano(); renderMeals(); renderTurnos(); renderChefs(); renderMenu(); if (lastTot) renderCuentas(lastTot);
+  renderPayers(); renderPlano(); renderMeals(); renderTurnos(); renderChefs(); renderMenu(); renderRecu(); if (lastTot) renderCuentas(lastTot);
   if (can("log")) startLog();
 }
 const open = () => { lock.hidden = true; app.hidden = false; applyRole(); show(); };
